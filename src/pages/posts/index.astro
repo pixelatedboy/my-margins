@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog');
+const posts = allPosts.sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout title="همه پست ها - حاشیه‌های من">
+  <section>
+    <h1 class="mb-6 font-bold tracking-tight" style="font-size: var(--text-step-3)">همه پست ها</h1>
+    <div class="space-y-4">
+      {posts.length === 0 && (
+        <p class="py-12 text-center text-fg-muted">هنوز مقاله‌ای منتشر نشده است.</p>
+      )}
+      {posts.map(post => (
+        <PostCard
+          title={post.data.title}
+          description={post.data.description}
+          date={post.data.date}
+          slug={post.id}
+          body={post.body}
+          tags={post.data.tags}
+          image={post.data.image}
+        />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

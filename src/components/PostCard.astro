@@ -1,0 +1,195 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  slug: string;
+  body: string;
+  tags?: string[];
+  image?: string;
+}
+
+const { title, description, date, slug, body, tags = [], image } = Astro.props;
+
+const wordsPerMinute = 200;
+
+const text = (body ?? '')
+  // Code blocks
+  .replace(/```[\s\S]*?```/g, ' ')
+
+  // Inline code
+  .replace(/`[^`]*`/g, ' ')
+
+  // Images
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+
+  // Markdown links → keep their text
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+
+  // Markdown syntax
+  .replace(/^\s{0,3}(#{1,6}|>|[-*+])\s+/gm, ' ')
+
+  // HTML
+  .replace(/<[^>]*>/g, ' ')
+
+  // URLs
+  .replace(/https?:\/\/\S+/g, ' ')
+
+  // Normalize whitespace
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const wordCount =
+  text.match(
+    /[\u0600-\u06FF]+|[A-Za-z]+(?:['’-][A-Za-z]+)*|\d+(?:[.,]\d+)*/g
+  )?.length ?? 0;
+
+const readingTime = Math.max(
+  1,
+  Math.ceil(wordCount / wordsPerMinute)
+);
+
+const persianDate = new Intl.DateTimeFormat('fa-IR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+}).format(date);
+---
+
+<article class="post-card rounded-base border border-border bg-canvas">
+  <div class="flex flex-col overflow-hidden rounded-[inherit] md:flex-row">
+    <!-- Content -->
+    <div class="flex flex-1 flex-col justify-center gap-3 p-5 sm:p-6">
+
+      <h2
+        class="post-title text-step-1 leading-snug font-semibold transition-colors"
+        style="font-size: var(--text-step-1)"
+      >
+        <a href={`/${slug}/`}>
+          {title}
+        </a>
+      </h2>
+
+      <p
+        class="line-clamp-3 leading-relaxed text-fg-muted md:line-clamp-2"
+        style="font-size: var(--text-step--1)"
+      >
+        {description}
+      </p>
+
+      <div
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 text-fg-muted"
+        style="font-size: var(--text-step--1)"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 2v4m8-4v4" />
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <path d="M3 10h18" />
+          </svg>
+
+          <time datetime={date.toISOString()}>
+            {persianDate}
+          </time>
+        </span>
+
+        <span class="inline-flex items-center gap-1.5">
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+
+          <span>{readingTime} دقیقه مطالعه</span>
+        </span>
+        {tags.length > 0 && (
+          <span class="flex flex-wrap items-center gap-1.5">
+            {tags.map(tag => (
+              <a href={`/categories/${encodeURIComponent(tag)}/`} class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent" onclick="event.stopPropagation()">#{tag}</a>
+            ))}
+          </span>
+        )}
+      </div>
+    </div>
+
+    <!-- Thumbnail / Read-post button -->
+    <div class:list={["order-first p-3 md:order-last md:w-56 md:shrink-0 md:self-center", { "hidden md:block": !image }]}>
+      <div class:list={["relative aspect-video overflow-hidden rounded-xs bg-muted", { "post-card-thumb": image }]}>
+        {image ? (
+          <>
+            <img
+              src={image}
+              alt={title}
+              class="h-full w-full object-cover"
+              loading="lazy"
+            />
+            <div class="post-card-image-overlay pointer-events-none absolute inset-0" aria-hidden="true"></div>
+            <a
+              href={`/posts/${slug}/`}
+              aria-label={`مطالعه پست ${title}`}
+              class="post-card-image-btn absolute inset-0 flex items-center justify-center"
+            >
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-canvas px-4 py-2 font-semibold text-fg shadow-sm"
+                style="font-size: var(--text-step--1)"
+              >
+                مطالعه پست
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+              </span>
+            </a>
+          </>
+        ) : (
+          <a
+            href={`/posts/${slug}/`}
+            aria-label={`مطالعه پست ${title}`}
+            class="post-card-cta flex h-full w-full items-center justify-center gap-1.5 font-semibold"
+            style="font-size: var(--text-step--1)"
+          >
+            مطالعه پست
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</article>

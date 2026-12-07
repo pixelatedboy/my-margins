@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog');
+const posts = allPosts.sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+// Group by year/month
+const grouped: Record<string, typeof posts> = {};
+
+for (const post of posts) {
+  const d = post.data.date;
+  const persianYear = new Intl.DateTimeFormat('fa-IR', {
+    year: 'numeric',
+  }).format(d);
+
+  const persianMonth = new Intl.DateTimeFormat('fa-IR', {
+    month: 'long',
+  }).format(d);
+
+  const key = `${persianMonth} ${persianYear}`;
+
+  if (!grouped[key]) grouped[key] = [];
+  grouped[key].push(post);
+}
+---
+
+<BaseLayout title="آرشیو - حاشیه‌های من">
+  <section>
+    <h1
+      class="mb-10 font-bold tracking-tight"
+      style="font-size: var(--text-step-3)"
+    >
+      آرشیو
+    </h1>
+
+    <div class="relative border-s border-border ps-6">
+      {Object.entries(grouped).map(([month, monthPosts]) => (
+        <div class="relative mb-10 last:mb-0">
+          <!-- Month -->
+          <div
+            class="absolute -start-[31px] top-1 size-3 rounded-full border-2 border-bg bg-fg"
+          ></div>
+
+          <h2
+            class="mb-4 font-semibold text-fg-muted"
+            style="font-size: var(--text-step-1)"
+          >
+            {month}
+          </h2>
+
+          <!-- Posts -->
+          <div class="space-y-1">
+            {monthPosts.map((post) => {
+              const day = new Intl.DateTimeFormat('fa-IR', {
+                day: 'numeric',
+              }).format(post.data.date);
+
+              return (
+                <a
+                  href={`/${post.id}/`}
+                  class="group flex items-center gap-4 rounded-base px-3 py-2 transition-colors hover:bg-hover"
+                >
+                  <span
+                    class="w-8 shrink-0 tabular-nums text-fg-muted"
+                  >
+                    {day}
+                  </span>
+
+                  <span class="font-medium transition-colors group-hover:text-fg">
+                    {post.data.title}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

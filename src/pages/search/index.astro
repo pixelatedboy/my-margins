@@ -1,0 +1,420 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
+---
+
+<BaseLayout title="نتایج جستجو - حاشیه‌های من">
+  <PagefindConfig />
+
+  <main class="search-page">
+    <header class="search-header">
+      <span class="search-header__label">جستجو</span>
+
+      <h1 id="search-title">نتایج جستجو</h1>
+
+      <p id="search-count"></p>
+    </header>
+
+    <section id="search-results" class="search-results">
+      <div class="search-loading">
+        <span class="spinner"></span>
+        <span>در حال جستجو...</span>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const query =
+    new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
+
+  const title = document.querySelector('#search-title');
+  const count = document.querySelector('#search-count');
+  const results = document.querySelector('#search-results');
+
+  const escapeHtml = (value: string) =>
+    value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+
+  const showEmpty = (message: string) => {
+    if (!results) return;
+
+    results.innerHTML = `
+      <div class="search-empty">
+        <div class="search-empty__mark">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+            <path d="m8.5 8.5 5 5" />
+            <path d="m13.5 8.5-5 5" />
+          </svg>
+        </div>
+
+        <h2>نتیجه‌ای پیدا نشد</h2>
+        <p>${message}</p>
+      </div>
+    `;
+  };
+
+  if (!query) {
+    if (title) {
+      title.textContent = 'عبارت جستجو وارد نشده';
+    }
+
+    if (count) {
+      count.textContent = '';
+    }
+
+    showEmpty(
+      'برای جستجو، از آیکون جستجو در نوار پایین استفاده کنید.'
+    );
+  } else {
+    if (title) {
+      title.textContent = `نتایج برای «${query}»`;
+    }
+
+    const search = async () => {
+      try {
+        const pagefind = await import(
+          /* @vite-ignore */
+          '/pagefind/pagefind.js'
+        );
+
+        const searchResult = await pagefind.search(query);
+
+        if (count) {
+          const total = searchResult.results.length;
+
+          count.textContent =
+            total === 0
+              ? 'هیچ نتیجه‌ای پیدا نشد'
+              : `${total} نتیجه پیدا شد`;
+        }
+
+        if (!results) return;
+
+        if (searchResult.results.length === 0) {
+          showEmpty(
+            `هیچ نوشته‌ای با عنوان «${escapeHtml(query)}» پیدا نشد.`
+          );
+
+          return;
+        }
+
+        const items = await Promise.all(
+          searchResult.results.map(async (result) => {
+            const data = await result.data();
+
+            return `
+              <a
+                class="search-card"
+                href="${data.url}"
+              >
+                <div class="search-card__content">
+                  <span class="search-card__type">
+                    نوشته
+                  </span>
+
+                  <h2>
+                    ${escapeHtml(data.meta?.title ?? 'بدون عنوان')}
+                  </h2>
+
+                  <span class="search-card__action">
+                    خواندن نوشته
+                  </span>
+                </div>
+
+                <span
+                  class="search-card__arrow"
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
+            `;
+          })
+        );
+
+        results.innerHTML = items.join('');
+      } catch (error) {
+        console.error(error);
+
+        if (count) {
+          count.textContent = '';
+        }
+
+        showEmpty(
+          'هنگام جستجو مشکلی پیش آمد. دوباره تلاش کنید.'
+        );
+      }
+    };
+
+    search();
+  }
+</script>
+
+<style>
+  .search-page {
+    width: min(100%, 52rem);
+    margin-inline: auto;
+  }
+
+  /* Header */
+
+  .search-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .search-header__label {
+    display: block;
+    margin-bottom: 0.5rem;
+
+    color: var(--fg-muted);
+    font-size: var(--text-step--1);
+  }
+
+  .search-header h1 {
+    margin: 0;
+
+    color: var(--fg);
+    font-size: var(--text-step-3);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  .search-header p {
+    margin: 0.6rem 0 0;
+
+    color: var(--fg-muted);
+    font-size: var(--text-step--1);
+  }
+
+  /* Results */
+
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Cards */
+
+  :global(.search-card) {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+
+    padding: 1.25rem 1.35rem;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+
+    background: var(--canvas);
+
+    color: inherit;
+    text-decoration: none;
+
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  :global(.search-card:hover) {
+    border-color: var(--border-strong);
+    background: var(--hover);
+    transform: translateY(-1px);
+  }
+
+  :global(.search-card__content) {
+    min-width: 0;
+    flex: 1;
+  }
+
+  :global(.search-card__type) {
+    display: block;
+    margin-bottom: 0.35rem;
+
+    color: var(--fg-muted);
+    font-size: var(--text-step--2);
+    letter-spacing: 0.02em;
+  }
+
+  :global(.search-card h2) {
+    margin: 0;
+
+    color: var(--fg);
+    font-size: var(--text-step-0);
+    font-weight: 650;
+    line-height: 1.55;
+  }
+
+  :global(.search-card__action) {
+    display: block;
+    margin-top: 0.45rem;
+
+    color: var(--fg-muted);
+    font-size: var(--text-step--1);
+
+    transition: color 160ms ease;
+  }
+
+  :global(.search-card:hover .search-card__action) {
+    color: var(--accent);
+  }
+
+  /* Arrow */
+
+  :global(.search-card__arrow) {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 auto;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 999px;
+
+    color: var(--fg-muted);
+
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  :global(.search-card__arrow svg) {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  :global(.search-card:hover .search-card__arrow) {
+    border-color: var(--border-strong);
+    color: var(--accent);
+    transform: translateX(-3px);
+  }
+
+  /* Loading */
+
+  :global(.search-loading) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+
+    min-height: 12rem;
+
+    color: var(--fg-muted);
+    font-size: var(--text-step--1);
+  }
+
+  :global(.spinner) {
+    width: 1rem;
+    height: 1rem;
+
+    border: 2px solid var(--border);
+    border-top-color: var(--fg-muted);
+    border-radius: 50%;
+
+    animation: spin 700ms linear infinite;
+  }
+
+  /* Empty */
+
+  :global(.search-empty) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 4rem 1rem;
+
+    text-align: center;
+  }
+
+  :global(.search-empty__mark) {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+
+    color: var(--fg-muted);
+  }
+
+  :global(.search-empty__mark svg) {
+    display: block;
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  :global(.search-empty h2) {
+    margin: 0;
+
+    color: var(--fg);
+    font-size: var(--text-step-1);
+    font-weight: 650;
+  }
+
+  :global(.search-empty p) {
+    max-width: 28rem;
+    margin: 0.5rem 0 0;
+
+    color: var(--fg-muted);
+    font-size: var(--text-step--1);
+    line-height: 1.8;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .search-header {
+      margin-bottom: 2rem;
+    }
+
+    .search-header h1 {
+      font-size: var(--text-step-2);
+    }
+
+    :global(.search-card) {
+      padding: 1rem;
+    }
+
+    :global(.search-card__arrow) {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+</style>

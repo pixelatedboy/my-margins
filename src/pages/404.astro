@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Page Not Found">
+  <main class="not-found-page">
+    <div class="not-found-page__background" aria-hidden="true"></div>
+
+    <section class="not-found-page__content">
+
+      <div class="not-found-page__number" aria-hidden="true">
+        404
+      </div>
+
+      <h1 class="not-found-page__title">
+        این صفحه پیدا نشد.
+      </h1>
+
+      <p class="not-found-page__description">
+        آدرسی که دنبالشی وجود نداره، حذف شده یا شاید از اول
+        اینجا نبوده.
+      </p>
+
+      <div class="not-found-page__actions">
+        <a href="/" class="not-found-page__button not-found-page__button--primary">
+          برگشت به خانه
+        </a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found-page {
+    position: relative;
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 4rem 1.5rem;
+    isolation: isolate;
+  }
+
+  .not-found-page__background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+      linear-gradient(
+        rgba(128, 128, 128, 0.08) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(128, 128, 128, 0.08) 1px,
+        transparent 1px
+      );
+
+    background-size: 48px 48px;
+
+    opacity: 0.35;
+  }
+
+  .not-found-page__content {
+    position: relative;
+    width: min(620px, 100%);
+    text-align: center;
+  }
+
+  .not-found-page__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+
+    padding: 0.45rem 0.75rem;
+
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 999px;
+
+    background: var(--background, #fff);
+
+    font-family: monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+
+    color: var(--text-secondary, #777);
+  }
+
+  .not-found-page__dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .not-found-page__number {
+    margin-top: 1.25rem;
+
+    font-family: monospace;
+    font-size: clamp(7rem, 22vw, 13rem);
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.08em;
+
+    color: var(--text-primary, #111);
+    opacity: 0.045;
+
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .not-found-page__title {
+    position: relative;
+
+    margin: -1.5rem 0 0;
+
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+  }
+
+  .not-found-page__description {
+    max-width: 480px;
+    margin: 1.25rem auto 0;
+
+    font-size: 1rem;
+    line-height: 1.8;
+
+    color: var(--text-secondary, #777);
+  }
+
+  .not-found-page__actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-top: 2rem;
+  }
+
+  .not-found-page__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-height: 42px;
+    padding: 0.65rem 1rem;
+
+    border-radius: 9px;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .not-found-page__button:hover {
+    transform: translateY(-2px);
+  }
+
+  .not-found-page__button--primary {
+    border: 1px solid var(--text-primary, #111);
+
+    background: var(--text-primary, #111);
+    color: var(--background, #fff);
+  }
+
+  .not-found-page__button--secondary {
+    border: 1px solid rgba(128, 128, 128, 0.25);
+
+    background: transparent;
+    color: inherit;
+  }
+
+  .not-found-page__button--secondary:hover {
+    border-color: rgba(128, 128, 128, 0.5);
+    background: rgba(128, 128, 128, 0.06);
+  }
+
+  @media (max-width: 600px) {
+    .not-found-page {
+      min-height: 70vh;
+      padding: 3rem 1.25rem;
+    }
+
+    .not-found-page__actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .not-found-page__button {
+      width: 100%;
+      max-width: 280px;
+    }
+  }
+</style>

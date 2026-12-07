@@ -1,0 +1,230 @@
+---
+---
+
+<div class="search">
+  <button
+    id="search-toggle"
+    class="search__button"
+    type="button"
+    aria-label="جستجو"
+    aria-expanded="false"
+    title="جستجو"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  </button>
+
+  <div id="search-panel" class="search__panel" aria-hidden="true">
+    <form id="search-form" class="search__form">
+      <svg
+        class="search__icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </svg>
+
+      <input
+        id="search-input"
+        type="search"
+        name="q"
+        placeholder="جستجو..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <kbd>Enter</kbd>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const toggle = target.closest<HTMLButtonElement>('#search-toggle');
+    const panel = document.querySelector<HTMLElement>('#search-panel');
+    const input = document.querySelector<HTMLInputElement>('#search-input');
+
+    if (!panel || !input) return;
+
+    if (toggle) {
+          const isOpen = panel.classList.contains('search__panel--open');
+
+          if (isOpen) {
+            panel.classList.remove('search__panel--open');
+            panel.setAttribute('aria-hidden', 'true');
+            toggle.setAttribute('aria-expanded', 'false');
+          } else {
+            panel.classList.add('search__panel--open');
+            panel.setAttribute('aria-hidden', 'false');
+            toggle.setAttribute('aria-expanded', 'true');
+
+            requestAnimationFrame(() => {
+              input.focus();
+            });
+          }
+    }
+  });
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (!(form instanceof HTMLFormElement)) return;
+    if (form.id !== 'search-form') return;
+
+    event.preventDefault();
+
+    const input = document.querySelector<HTMLInputElement>('#search-input');
+
+      if (!input) return;
+
+      const query = input.value.trim();
+
+      if (!query) return;
+
+      window.location.href =
+        `/search/?q=${encodeURIComponent(query)}`;
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+
+        const panel = document.querySelector<HTMLElement>('#search-panel');
+        const toggle = document.querySelector<HTMLButtonElement>('#search-toggle');
+
+        if (!panel || !toggle) return;
+
+        if (!panel.classList.contains('search__panel--open')) return;
+
+        panel.classList.remove('search__panel--open');
+        panel.setAttribute('aria-hidden', 'true');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+</script>
+
+<style>
+  .search {
+    position: relative;
+  }
+
+  .search__button {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+
+    border: 0;
+    border-radius: var(--radius-base);
+    background: transparent;
+    color: inherit;
+
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .search__button:hover {
+    background: var(--hover);
+  }
+
+  .search__button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .search__panel {
+    position: absolute;
+    bottom: calc(100% + 0.75rem);
+    left: 50%;
+
+    width: min(360px, calc(100vw - 2rem));
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 8px) scale(0.98);
+
+    transform-origin: bottom center;
+
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease,
+      visibility 160ms ease;
+
+    pointer-events: none;
+  }
+
+  .search__panel--open {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0) scale(1);
+    pointer-events: auto;
+  }
+
+  .search__form {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    padding: 0.65rem 0.75rem;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+
+    background: var(--canvas);
+
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  }
+
+  .search__icon {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    color: var(--fg-muted);
+  }
+
+  .search__form input {
+    min-width: 0;
+    flex: 1;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+    color: var(--fg);
+
+    font: inherit;
+  }
+
+  .search__form input::placeholder {
+    color: var(--fg-muted);
+  }
+
+  .search__form kbd {
+    padding: 0.2rem 0.4rem;
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    color: var(--fg-muted);
+    font-family: inherit;
+    font-size: 0.7rem;
+  }
+</style>

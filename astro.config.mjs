@@ -1,0 +1,41 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+import mdx from '@astrojs/mdx';
+import expressiveCode from 'astro-expressive-code';
+import pagefind from 'astro-pagefind';
+
+import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
+import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
+
+// https://astro.build/config
+export default defineConfig({
+  site: 'https://raitonlog.ir',
+  integrations: [
+    expressiveCode({
+      themes: ['github-dark'],
+      styleOverrides: {
+        borderRadius: '8px',
+        codeFontSize: '14px',
+        codeLineHeight: '1.7',
+        // showLanguage: true,
+      },
+      // codeBackground: 'transparent',
+      plugins: [
+        pluginCollapsibleSections({
+          defaultClosed: false,
+            collapseStyle: 'arrow',
+        }),
+        pluginLineNumbers({
+          showLineNumbers: true,
+          numberStyle: 'normal',
+        }),
+      ],
+    }),
+    pagefind(),
+    mdx(),
+  ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

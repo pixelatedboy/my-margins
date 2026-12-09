@@ -10,8 +10,7 @@ import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://pixelatedboy.github.io',
-  base: '/my-margins',
+  site: 'https://pixelatedboy.github.io/my-margins',
   trailingSlash: 'always',
   integrations: [
     expressiveCode({

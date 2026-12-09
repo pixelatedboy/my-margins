@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import expressiveCode from 'astro-expressive-code';
 import pagefind from 'astro-pagefind';
+import sitemap from '@astrojs/sitemap';
 
 import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
@@ -35,6 +36,9 @@ export default defineConfig({
       ],
     }),
     pagefind(),
+    sitemap({
+      filter: (page) => !page.endsWith('/rss.xml') && !page.endsWith('/robots.txt'),
+    }),
     mdx(),
   ],
   vite: {

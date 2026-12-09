@@ -65,7 +65,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
         class="post-title text-step-1 leading-snug font-semibold transition-colors"
         style="font-size: var(--text-step-1)"
       >
-        <a href={`/${slug}/`}>
+        <a href={`${import.meta.env.BASE_URL}${slug}/`}>
           {title}
         </a>
       </h2>
@@ -121,7 +121,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
         {tags.length > 0 && (
           <span class="flex flex-wrap items-center gap-1.5">
             {tags.map(tag => (
-              <a href={`/categories/${encodeURIComponent(tag)}/`} class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent" onclick="event.stopPropagation()">#{tag}</a>
+              <a href={`${import.meta.env.BASE_URL}categories/${encodeURIComponent(tag)}/`} class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent" onclick="event.stopPropagation()">#{tag}</a>
             ))}
           </span>
         )}
@@ -141,7 +141,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
             />
             <div class="post-card-image-overlay pointer-events-none absolute inset-0" aria-hidden="true"></div>
             <a
-              href={`/posts/${slug}/`}
+              href={`${import.meta.env.BASE_URL}posts/${slug}/`}
               aria-label={`مطالعه پست ${title}`}
               class="post-card-image-btn absolute inset-0 flex items-center justify-center"
             >
@@ -168,7 +168,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
           </>
         ) : (
           <a
-            href={`/posts/${slug}/`}
+            href={`${import.meta.env.BASE_URL}posts/${slug}/`}
             aria-label={`مطالعه پست ${title}`}
             class="post-card-cta flex h-full w-full items-center justify-center gap-1.5 font-semibold"
             style="font-size: var(--text-step--1)"

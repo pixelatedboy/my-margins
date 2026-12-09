@@ -33,7 +33,7 @@ const totalPosts = allPosts.length;
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {tags.map(([tag, posts]) => (
         <a
-          href={`/categories/${encodeURIComponent(tag)}/`}
+          href={`${import.meta.env.BASE_URL}categories/${encodeURIComponent(tag)}/`}
           class="group block rounded-base border border-border bg-canvas p-5 transition-colors duration-200 hover:border-border-strong hover:bg-hover"
         >
           <div class="flex items-center justify-between">

@@ -61,7 +61,7 @@ const navItems = [
       <header class="sticky top-5 z-30 mt-5 mb-6">
         <div class="nav-shell flex min-h-16 items-center justify-between gap-3 border rounded-base px-4">
           <!-- Logo / Site Name -->
-          <a href="/" class="flex min-w-0 items-center gap-2 font-semibold text-fg">
+          <a href="${import.meta.env.BASE_URL}" class="flex min-w-0 items-center gap-2 font-semibold text-fg">
              <!-- <span class="grid h-8 w-8 shrink-0 place-items-center rounded-base bg-accent text-white text-sm font-bold">ب</span> -->
             <span class="truncate">حاشیه‌های من</span>
           </a>
@@ -75,7 +75,7 @@ const navItems = [
                     ? 'bg-accent-muted text-accent'
                     : 'text-fg-muted hover:bg-hover hover:text-fg'
                 ]}
-                href={item.href}
+                href=${import.meta.env.BASE_URL}{item.href}
               >
                 {item.icon === 'home' && (
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -128,7 +128,7 @@ const navItems = [
               class:list={['flex items-center gap-2 rounded-base px-3 py-2 text-fg-muted hover:bg-hover hover:text-fg',
                 currentPath === item.href ? 'bg-accent-muted text-accent' : ''
               ]}
-              href={item.href}
+              href=${import.meta.env.BASE_URL}{item.href}
               style="font-size: var(--text-step--1)"
             >
               {item.label}
@@ -146,13 +146,13 @@ const navItems = [
       <footer class="mt-16 py-8 text-fg-muted" style="font-size: var(--text-step--1)">
         <nav class="mb-6" aria-label="فوتر">
           <div class="flex flex-wrap items-center justify-center gap-1">
-            <a href="/archives/" class="footer-nav-link">آرشیو</a>
+            <a href="${import.meta.env.BASE_URL}archives/" class="footer-nav-link">آرشیو</a>
             <span class="text-border">|</span>
-            <a href="/posts/" class="footer-nav-link">پست ها</a>
+            <a href="${import.meta.env.BASE_URL}posts/" class="footer-nav-link">پست ها</a>
             <span class="text-border">|</span>
-            <a href="/about/" class="footer-nav-link">درباره من</a>
+            <a href="${import.meta.env.BASE_URL}about/" class="footer-nav-link">درباره من</a>
             <span class="text-border">|</span>
-            <a href="/" class="footer-nav-link">خانه</a>
+            <a href="${import.meta.env.BASE_URL}" class="footer-nav-link">خانه</a>
           </div>
         </nav>
         <div class="mb-6 border-t border-border"></div>
@@ -178,7 +178,7 @@ const navItems = [
       </div>
 
       <a
-        href="/archives"
+        href="${import.meta.env.BASE_URL}archives"
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
         aria-label="ارشیو"
         title="ارشیو"
@@ -203,7 +203,7 @@ const navItems = [
       ></span>
 
       <a
-        href="/"
+        href="${import.meta.env.BASE_URL}"
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
         aria-label="خانه"
         title="خانه"

@@ -89,7 +89,7 @@ const nextPost = currentIndex > 0 ? sorted[currentIndex - 1] : null;
         {post.data.tags && post.data.tags.length > 0 && (
           <span class="flex flex-wrap items-center gap-1.5">
             {post.data.tags.map(tag => (
-              <a href={`/categories/${encodeURIComponent(tag)}/`} class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent">#{tag}</a>
+              <a href={`${import.meta.env.BASE_URL}categories/${encodeURIComponent(tag)}/`} class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent">#{tag}</a>
             ))}
           </span>
         )}
@@ -115,7 +115,7 @@ const nextPost = currentIndex > 0 ? sorted[currentIndex - 1] : null;
     <nav class="mt-12 flex items-center justify-between gap-4 border-t border-border pt-6">
       {nextPost ? (
         <a
-          href={`/${nextPost.id}/`}
+          href={`${import.meta.env.BASE_URL}${nextPost.id}/`}
           class="group inline-flex items-center gap-2 rounded-base border border-border bg-canvas px-4 py-2 font-medium text-fg-muted transition-colors hover:border-border-strong hover:bg-hover hover:text-fg"
           style="font-size: var(--text-step--1)"
         >
@@ -127,7 +127,7 @@ const nextPost = currentIndex > 0 ? sorted[currentIndex - 1] : null;
       ) : <div />}
       {prevPost ? (
         <a
-          href={`/${prevPost.id}/`}
+          href={`${import.meta.env.BASE_URL}${prevPost.id}/`}
           class="group inline-flex items-center gap-2 rounded-base border border-border bg-canvas px-4 py-2 font-medium text-fg-muted transition-colors hover:border-border-strong hover:bg-hover hover:text-fg"
           style="font-size: var(--text-step--1)"
         >

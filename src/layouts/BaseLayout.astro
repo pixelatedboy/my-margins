@@ -9,7 +9,12 @@ interface Props {
 }
 
 const { title, description = 'حاشیه‌های من' } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL;
+const withBase = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
 const currentPath = Astro.url.pathname;
+const normalizedCurrentPath = currentPath.startsWith(baseUrl)
+  ? `/${currentPath.slice(baseUrl.length)}`
+  : currentPath;
 
 const navItems = [
   { href: '/', label: 'خانه', icon: 'home' },
@@ -25,7 +30,7 @@ const navItems = [
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.png')} />
     <title>{title}</title>
     <script is:inline>
       // Apply saved theme before first paint to avoid a flash
@@ -61,7 +66,7 @@ const navItems = [
       <header class="sticky top-5 z-30 mt-5 mb-6">
         <div class="nav-shell flex min-h-16 items-center justify-between gap-3 border rounded-base px-4">
           <!-- Logo / Site Name -->
-          <a href="${import.meta.env.BASE_URL}" class="flex min-w-0 items-center gap-2 font-semibold text-fg">
+          <a href={withBase('/')} class="flex min-w-0 items-center gap-2 font-semibold text-fg">
              <!-- <span class="grid h-8 w-8 shrink-0 place-items-center rounded-base bg-accent text-white text-sm font-bold">ب</span> -->
             <span class="truncate">حاشیه‌های من</span>
           </a>
@@ -71,11 +76,11 @@ const navItems = [
             {navItems.map(item => (
               <a
                 class:list={['nav-item inline-flex items-center gap-1.5 rounded-base px-3 py-2 transition-colors duration-200',
-                  currentPath === item.href
+                  normalizedCurrentPath === item.href
                     ? 'bg-accent-muted text-accent'
                     : 'text-fg-muted hover:bg-hover hover:text-fg'
                 ]}
-                href=${import.meta.env.BASE_URL}{item.href}
+                href={withBase(item.href)}
               >
                 {item.icon === 'home' && (
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -126,9 +131,9 @@ const navItems = [
           {navItems.map(item => (
             <a
               class:list={['flex items-center gap-2 rounded-base px-3 py-2 text-fg-muted hover:bg-hover hover:text-fg',
-                currentPath === item.href ? 'bg-accent-muted text-accent' : ''
+                normalizedCurrentPath === item.href ? 'bg-accent-muted text-accent' : ''
               ]}
-              href=${import.meta.env.BASE_URL}{item.href}
+              href={withBase(item.href)}
               style="font-size: var(--text-step--1)"
             >
               {item.label}
@@ -146,13 +151,13 @@ const navItems = [
       <footer class="mt-16 py-8 text-fg-muted" style="font-size: var(--text-step--1)">
         <nav class="mb-6" aria-label="فوتر">
           <div class="flex flex-wrap items-center justify-center gap-1">
-            <a href="${import.meta.env.BASE_URL}archives/" class="footer-nav-link">آرشیو</a>
+            <a href={withBase('/archives/')} class="footer-nav-link">آرشیو</a>
             <span class="text-border">|</span>
-            <a href="${import.meta.env.BASE_URL}posts/" class="footer-nav-link">پست ها</a>
+            <a href={withBase('/posts/')} class="footer-nav-link">پست ها</a>
             <span class="text-border">|</span>
-            <a href="${import.meta.env.BASE_URL}about/" class="footer-nav-link">درباره من</a>
+            <a href={withBase('/about/')} class="footer-nav-link">درباره من</a>
             <span class="text-border">|</span>
-            <a href="${import.meta.env.BASE_URL}" class="footer-nav-link">خانه</a>
+            <a href={withBase('/')} class="footer-nav-link">خانه</a>
           </div>
         </nav>
         <div class="mb-6 border-t border-border"></div>
@@ -178,7 +183,7 @@ const navItems = [
       </div>
 
       <a
-        href="${import.meta.env.BASE_URL}archives"
+        href={withBase('/archives/')}
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
         aria-label="ارشیو"
         title="ارشیو"
@@ -203,7 +208,7 @@ const navItems = [
       ></span>
 
       <a
-        href="${import.meta.env.BASE_URL}"
+        href={withBase('/')}
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
         aria-label="خانه"
         title="خانه"

@@ -141,7 +141,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
             />
             <div class="post-card-image-overlay pointer-events-none absolute inset-0" aria-hidden="true"></div>
             <a
-              href={`${import.meta.env.BASE_URL}posts/${slug}/`}
+              href={`${import.meta.env.BASE_URL}${slug}/`}
               aria-label={`مطالعه پست ${title}`}
               class="post-card-image-btn absolute inset-0 flex items-center justify-center"
             >
@@ -168,7 +168,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
           </>
         ) : (
           <a
-            href={`${import.meta.env.BASE_URL}posts/${slug}/`}
+            href={`${import.meta.env.BASE_URL}${slug}/`}
             aria-label={`مطالعه پست ${title}`}
             class="post-card-cta flex h-full w-full items-center justify-center gap-1.5 font-semibold"
             style="font-size: var(--text-step--1)"

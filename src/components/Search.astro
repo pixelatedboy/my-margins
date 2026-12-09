@@ -102,7 +102,7 @@
       if (!query) return;
 
       window.location.href =
-        `/search/?q=${encodeURIComponent(query)}`;
+        `${import.meta.env.BASE_URL}search/?q=${encodeURIComponent(query)}`;
       });
 
       document.addEventListener('keydown', (event) => {

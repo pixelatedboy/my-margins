@@ -25,6 +25,12 @@ import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
 </BaseLayout>
 
 <script>
+  const baseUrl = import.meta.env.BASE_URL;
+  const withBase = (path: string) => {
+    if (path.startsWith(baseUrl)) return path;
+    return `${baseUrl}${path.replace(/^\/+/, '')}`;
+  };
+
   const query =
     new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
 
@@ -89,7 +95,7 @@ import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
       try {
         const pagefind = await import(
           /* @vite-ignore */
-          '/pagefind/pagefind.js'
+          `${baseUrl}pagefind/pagefind.js`
         );
 
         const searchResult = await pagefind.search(query);
@@ -120,7 +126,7 @@ import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
             return `
               <a
                 class="search-card"
-                href="${import.meta.env.BASE_URL}${data.url}"
+                href="${withBase(data.url)}"
               >
                 <div class="search-card__content">
                   <span class="search-card__type">

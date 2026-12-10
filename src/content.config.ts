@@ -15,11 +15,15 @@ const blog = defineCollection({
 });
 
 const page = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/page'}),
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/page',
+  }),
   schema: z.object({
     title: z.string(),
     image: z.string().optional(),
     author: z.string().optional(),
+    description: z.string().optional(),
   }),
 });
 

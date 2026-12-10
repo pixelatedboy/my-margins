@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  description: string;
+  href: string;
+}
+
+const { name, description, href } = Astro.props;
+---
+
+<div class="flex items-start gap-3 py-3 border-b border-base-300 last:border-0">
+  <div class="mt-1 text-fg-muted">
+    <Icon name="code" size={19} />
+  </div>
+
+  <div class="min-w-0">
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="font-semibold hover:underline"
+    >
+      {name}
+    </a>
+
+    <p class="text-sm text-fg-muted mt-1 mb-0">
+      {description}
+    </p>
+  </div>
+</div>

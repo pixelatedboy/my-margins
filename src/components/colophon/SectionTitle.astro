@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  icon: 'palette' | 'code' | 'globe' | 'user' | 'github';
+}
+
+const { title, icon } = Astro.props;
+---
+
+<div class="flex items-center gap-3 mb-5 mt-12">
+  <span class="text-fg-muted">
+    <Icon name={icon} size={22} />
+  </span>
+
+  <h2 class="text-xl font-bold m-0">
+    {title}
+  </h2>
+</div>

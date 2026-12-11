@@ -284,15 +284,28 @@ body {
 
 /* ===== Post card thumbnail / read-post button ===== */
 
-/* No-thumbnail state: the button fills the whole media slot and is always highlighted/visible */
+/* ===== Post card CTA ===== */
+
 .post-card-cta {
-  background-color: var(--accent);
-  color: var(--canvas);
-  transition: background-color 0.2s;
+  background-color: var(--accent-muted);
+  color: var(--accent-text);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
+
 .post-card-cta:hover,
 .post-card-cta:focus-visible {
-  background-color: var(--accent-hover);
+  background-color: var(--accent);
+  color: var(--canvas);
+}
+
+.post-card-cta-arrow {
+  transition: transform 0.2s ease;
+}
+
+.post-card-cta:hover .post-card-cta-arrow {
+  transform: translateX(-3px);
 }
 
 /* With-thumbnail state: image zooms slightly, a color filter and a button fade in on hover */

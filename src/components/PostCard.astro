@@ -9,7 +9,15 @@ interface Props {
   image?: string;
 }
 
-const { title, description, date, slug, body, tags = [], image } = Astro.props;
+const {
+  title,
+  description,
+  date,
+  slug,
+  body,
+  tags = [],
+  image
+} = Astro.props;
 
 const wordsPerMinute = 200;
 
@@ -54,22 +62,27 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
   month: 'long',
   day: 'numeric',
 }).format(date);
+
+const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
 ---
 
 <article class="post-card rounded-base border border-border bg-canvas">
   <div class="flex flex-col overflow-hidden rounded-[inherit] md:flex-row">
-    <!-- Content -->
-    <div class="flex flex-1 flex-col justify-center gap-3 p-5 sm:p-6">
 
+    <!-- Main Content -->
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-3 p-5 sm:p-6">
+
+      <!-- Title -->
       <h2
         class="post-title text-step-1 leading-snug font-semibold transition-colors"
         style="font-size: var(--text-step-1)"
       >
-        <a href={`${import.meta.env.BASE_URL}${slug}/`}>
+        <a href={postUrl}>
           {title}
         </a>
       </h2>
 
+      <!-- Description -->
       <p
         class="line-clamp-3 leading-relaxed text-fg-muted md:line-clamp-2"
         style="font-size: var(--text-step--1)"
@@ -77,10 +90,13 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
         {description}
       </p>
 
+      <!-- Metadata -->
       <div
         class="flex flex-wrap items-center gap-x-4 gap-y-2 text-fg-muted"
         style="font-size: var(--text-step--1)"
       >
+
+        <!-- Date -->
         <span class="inline-flex items-center gap-1.5">
           <svg
             class="h-4 w-4"
@@ -90,6 +106,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            aria-hidden="true"
           >
             <path d="M8 2v4m8-4v4" />
             <rect width="18" height="18" x="3" y="4" rx="2" />
@@ -101,6 +118,7 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
           </time>
         </span>
 
+        <!-- Reading Time -->
         <span class="inline-flex items-center gap-1.5">
           <svg
             class="h-4 w-4"
@@ -118,78 +136,97 @@ const persianDate = new Intl.DateTimeFormat('fa-IR', {
 
           <span>{readingTime} دقیقه مطالعه</span>
         </span>
+
+        <!-- Tags -->
         {tags.length > 0 && (
           <span class="flex flex-wrap items-center gap-1.5">
             {tags.map(tag => (
-              <a href={`${import.meta.env.BASE_URL}categories/${encodeURIComponent(tag)}/`} class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent" onclick="event.stopPropagation()">#{tag}</a>
+              <a
+                href={`${import.meta.env.BASE_URL}categories/${encodeURIComponent(tag)}/`}
+                class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent"
+                onclick="event.stopPropagation()"
+              >
+                #{tag}
+              </a>
             ))}
           </span>
         )}
+
       </div>
     </div>
 
-    <!-- Thumbnail / Read-post button -->
-    <div class:list={["order-first p-3 md:order-last md:w-56 md:shrink-0 md:self-center", { "hidden md:block": !image }]}>
-      <div class:list={["relative aspect-video overflow-hidden rounded-xs bg-muted", { "post-card-thumb": image }]}>
-        {image ? (
-          <>
-            <img
-              src={image}
-              alt={title}
-              class="h-full w-full object-cover"
-              loading="lazy"
-            />
-            <div class="post-card-image-overlay pointer-events-none absolute inset-0" aria-hidden="true"></div>
-            <a
-              href={`${import.meta.env.BASE_URL}${slug}/`}
-              aria-label={`مطالعه پست ${title}`}
-              class="post-card-image-btn absolute inset-0 flex items-center justify-center"
-            >
-              <span
-                class="inline-flex items-center gap-1.5 rounded-full bg-canvas px-4 py-2 font-semibold text-fg shadow-sm"
-                style="font-size: var(--text-step--1)"
-              >
-                مطالعه پست
-                <svg
-                  class="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 12H5" />
-                  <path d="m12 19-7-7 7-7" />
-                </svg>
-              </span>
-            </a>
-          </>
-        ) : (
+    <!-- No Image: Full-height Arrow CTA -->
+    {!image && (
+      <a
+        href={postUrl}
+        aria-label={`مطالعه پست ${title}`}
+        title="مطالعه پست"
+        class="post-card-cta flex h-12 w-full shrink-0 items-center justify-center md:h-auto md:w-14 md:self-stretch"
+      >
+        <svg
+          class="post-card-cta-arrow h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+      </a>
+    )}
+
+    <!-- Image Thumbnail -->
+    {image && (
+      <div class="order-first p-3 md:order-last md:w-56 md:shrink-0 md:self-center">
+
+        <div class="post-card-thumb relative aspect-video overflow-hidden rounded-xs bg-muted">
+
+          <img
+            src={image}
+            alt={title}
+            class="h-full w-full object-cover"
+            loading="lazy"
+          />
+
+          <div
+            class="post-card-image-overlay pointer-events-none absolute inset-0"
+            aria-hidden="true"
+          ></div>
+
           <a
-            href={`${import.meta.env.BASE_URL}${slug}/`}
+            href={postUrl}
             aria-label={`مطالعه پست ${title}`}
-            class="post-card-cta flex h-full w-full items-center justify-center gap-1.5 font-semibold"
-            style="font-size: var(--text-step--1)"
+            class="post-card-image-btn absolute inset-0 flex items-center justify-center"
           >
-            مطالعه پست
-            <svg
-              class="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-canvas px-4 py-2 font-semibold text-fg shadow-sm"
+              style="font-size: var(--text-step--1)"
             >
-              <path d="M19 12H5" />
-              <path d="m12 19-7-7 7-7" />
-            </svg>
+              مطالعه پست
+
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+            </span>
           </a>
-        )}
+
+        </div>
       </div>
-    </div>
+    )}
+
   </div>
 </article>

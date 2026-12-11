@@ -1,0 +1,170 @@
+---
+interface Props {
+  author?: string;
+  licenseName?: string;
+  licenseUrl?: string;
+}
+
+const {
+  author = "PixelatedBoy",
+  licenseName = "CC BY-NC-SA 4.0",
+  licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fa",
+} = Astro.props;
+---
+
+<aside class="post-license" aria-label="مجوز استفاده از نوشته">
+  <div class="license-header">
+    <span class="license-symbol" aria-hidden="true">CC</span>
+    <div>
+      <p class="license-eyebrow">دربارهٔ حقوق این نوشته</p>
+      <h2 class="license-title">مجوز استفاده و بازنشر</h2>
+    </div>
+  </div>
+
+  <p class="license-description">
+    این نوشته از سوی <strong>{author}</strong> تحت مجوز زیر منتشر شده است:
+  </p>
+
+  <a
+    class="license-link"
+    href={licenseUrl}
+    target="_blank"
+    rel="license noopener noreferrer"
+  >
+    {licenseName}
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 17 17 7M7 7h10v10" />
+    </svg>
+  </a>
+
+  <div class="license-terms" aria-label="شرایط مجوز">
+    <span><b>BY</b> ذکر نام پدیدآورنده</span>
+    <span><b>NC</b> استفادهٔ غیرتجاری</span>
+    <span><b>SA</b> انتشار با همان مجوز</span>
+  </div>
+
+  <p class="license-note">
+    برای آگاهی از جزئیات و شرایط استفاده، متن کامل مجوز را مطالعه کنید.
+  </p>
+</aside>
+
+<style>
+  .post-license {
+    margin-block: 2.5rem 1rem;
+    padding: 1.25rem;
+    color: var(--fg);
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large, 1rem);
+  }
+
+  .license-header {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .license-symbol {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+    place-items: center;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: -0.07em;
+  }
+
+  .license-eyebrow {
+    margin: 0 0 0.15rem;
+    color: var(--fg-muted);
+    font-size: 0.72rem;
+  }
+
+  .license-title {
+    margin: 0;
+    color: var(--fg);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .license-description {
+    margin: 1rem 0 0.6rem;
+    color: var(--fg-muted);
+    font-size: var(--text-step--1);
+    line-height: 1.9;
+  }
+
+  .license-description strong {
+    color: var(--fg);
+    font-weight: 650;
+  }
+
+  .license-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent);
+    font-size: var(--text-step--1);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .license-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .license-link svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .license-terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .license-terms span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    color: var(--fg-muted);
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  .license-terms b {
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  .license-note {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    color: var(--fg-muted);
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 480px) {
+    .post-license {
+      padding: 1rem;
+    }
+  }
+</style>

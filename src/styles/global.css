@@ -58,7 +58,12 @@
   --muted: #1e1e2a;
   --border: #2d2d3d;
   --border-strong: #3d3d4d;
-  --hover: #1a1a28;
+  /* Keep hover states visibly distinct from the dark canvas and muted surfaces. */
+  --hover: #303044;
+  /* Accent text and hover accents must remain readable on dark surfaces,
+     even when the selected accent itself is very dark. */
+  --accent-text: oklch(max(0.74, var(--seed-recipe-l)) min(var(--seed-recipe-c), 0.18) var(--seed-recipe-h));
+  --accent-hover: oklch(max(0.78, calc(var(--seed-recipe-l) + 0.08)) min(var(--seed-recipe-c), 0.18) var(--seed-recipe-h));
   --reading-progress-color: #636363;
 }
 
@@ -293,7 +298,7 @@ body {
 
 .post-card-cta:hover,
 .post-card-cta:focus-visible {
-  background-color: var(--accent);
+  background-color: var(--accent-hover);
   color: var(--canvas);
 }
 

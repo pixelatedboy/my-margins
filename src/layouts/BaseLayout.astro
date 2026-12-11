@@ -594,10 +594,25 @@ const navItems = [
 
       // ===== Astro Navigation =====
 
-      // Keep the theme when Astro swaps in the next page
+      // Keep the complete theme when Astro swaps in the next page.
+      // ClientRouter replaces the document, so inline CSS variables must be
+      // copied to the incoming document along with the dark-mode class.
       document.addEventListener('astro:before-swap', (event) => {
-        if (document.documentElement.classList.contains('dark')) {
-          (event as any).newDocument.documentElement.classList.add('dark');
+        const currentRoot = document.documentElement;
+        const nextRoot = (event as any).newDocument.documentElement;
+
+        nextRoot.classList.toggle(
+          'dark',
+          currentRoot.classList.contains('dark')
+        );
+
+        for (const property of [
+          '--seed-recipe-h',
+          '--seed-recipe-c',
+          '--seed-recipe-l',
+        ]) {
+          const value = currentRoot.style.getPropertyValue(property);
+          if (value) nextRoot.style.setProperty(property, value);
         }
       });
 

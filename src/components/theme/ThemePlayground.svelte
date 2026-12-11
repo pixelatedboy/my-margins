@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { slide } from 'svelte/transition';
 
   type ThemePreset = {
     id: string;
@@ -22,6 +23,7 @@
   ];
 
   let isOpen = false;
+  let isPresetsOpen = false;
   let hue = 260;
   let chroma = 0.01;
   let lightness = 0.3;
@@ -149,25 +151,49 @@
       </div>
 
       <div class="mb-4">
-        <div class="mb-2 flex items-center justify-between">
-          <span class="text-xs font-semibold text-fg">رنگ‌های آماده</span>
-          <span class="text-[11px] text-fg-muted">{presets.length} پالت</span>
-        </div>
-        <div class="grid grid-cols-4 gap-2">
-          {#each presets as preset}
-            <button
-              type="button"
-              class="preset-button flex flex-col items-center gap-1.5 rounded-lg p-2"
-              class:selected={activePreset === preset.id}
-              aria-pressed={activePreset === preset.id}
-              aria-label={`انتخاب تم ${preset.name}`}
-              on:click={() => selectPreset(preset)}
-            >
-              <span class="preset-swatch" style={`--swatch: oklch(${preset.l} ${preset.c} ${preset.h})`}></span>
-              <span class="text-[11px] text-fg-muted">{preset.name}</span>
-            </button>
-          {/each}
-        </div>
+        <button
+          type="button"
+          class="preset-disclosure flex w-full items-center justify-between rounded-lg py-2 text-right transition-colors"
+          aria-expanded={isPresetsOpen}
+          aria-controls="theme-preset-list"
+          on:click={() => (isPresetsOpen = !isPresetsOpen)}
+        >
+          <span class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-fg">رنگ‌های آماده</span>
+            <span class="text-[11px] text-fg-muted">{presets.length} پالت</span>
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class:rotated={isPresetsOpen}
+            class="preset-chevron h-4 w-4 text-fg-muted"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        {#if isPresetsOpen}
+          <div id="theme-preset-list" class="grid grid-cols-4 gap-2 pt-2" transition:slide={{ duration: 220 }}>
+            {#each presets as preset}
+              <button
+                type="button"
+                class="preset-button flex flex-col items-center gap-1.5 rounded-lg p-2"
+                class:selected={activePreset === preset.id}
+                aria-pressed={activePreset === preset.id}
+                aria-label={`انتخاب تم ${preset.name}`}
+                on:click={() => selectPreset(preset)}
+              >
+                <span class="preset-swatch" style={`--swatch: oklch(${preset.l} ${preset.c} ${preset.h})`}></span>
+                <span class="text-[11px] text-fg-muted">{preset.name}</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
       </div>
 
       <div class="mb-4 border-t border-border pt-3">
@@ -205,14 +231,36 @@
     animation: panel-in 160ms ease-out;
   }
 
+  .preset-disclosure:hover {
+    background: var(--hover);
+  }
+  .preset-chevron {
+    transition: transform 160ms ease;
+  }
+  .preset-chevron.rotated {
+    transform: rotate(180deg);
+  }
+
   .preset-button {
     min-width: 0;
     border: 1px solid transparent;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
   .preset-button:hover,
+  .preset-button:focus-visible,
   .preset-button.selected {
     background: var(--hover);
+    color: var(--fg);
+  }
+  .preset-button:hover .text-fg-muted,
+  .preset-button:focus-visible .text-fg-muted {
+    color: var(--fg);
+  }
+  .preset-button:focus-visible,
+  .close-button:focus-visible,
+  .reset-button:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
   }
   .preset-button.selected {
     border-color: var(--accent);

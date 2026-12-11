@@ -52,9 +52,6 @@
 /* Dark mode */
 .dark {
   color-scheme: dark;
-  --seed-recipe-l: 0.85;
-  --seed-recipe-c: 0.02;
-
   --canvas: #111118;
   --fg: #e5e7eb;
   --fg-muted: #9ca3af;

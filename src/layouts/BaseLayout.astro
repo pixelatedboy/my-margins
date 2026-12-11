@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import '../styles/global.css';
 import Search from '../components/Search.astro';
+import ThemePlayground from '../components/theme/ThemePlayground.svelte';
 
 interface Props {
   title: string;
@@ -33,12 +34,28 @@ const navItems = [
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.png')} />
     <title>{title}</title>
     <script is:inline>
-      // Apply saved theme before first paint to avoid a flash
+      // Restore appearance preferences before first paint.
       (function () {
+        var root = document.documentElement;
         try {
           var mode = localStorage.getItem('color-mode');
           var dark = mode === 'dark' || (!mode && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (dark) document.documentElement.classList.add('dark');
+          root.classList.toggle('dark', dark);
+
+          var savedTheme = localStorage.getItem('margins-theme');
+          if (savedTheme) {
+            var theme = JSON.parse(savedTheme);
+            if (
+              theme && theme.version === 1 &&
+              Number.isFinite(theme.h) && theme.h >= 0 && theme.h <= 360 &&
+              Number.isFinite(theme.c) && theme.c >= 0 && theme.c <= 0.4 &&
+              Number.isFinite(theme.l) && theme.l >= 0.2 && theme.l <= 0.9
+            ) {
+              root.style.setProperty('--seed-recipe-h', String(theme.h));
+              root.style.setProperty('--seed-recipe-c', String(theme.c));
+              root.style.setProperty('--seed-recipe-l', String(theme.l));
+            }
+          }
         } catch (e) {}
       })();
     </script>
@@ -234,6 +251,15 @@ const navItems = [
 
       <div class="relative z-10">
         <Search />
+      </div>
+
+      <span
+        class="relative z-10 h-5 w-px bg-border/80"
+        aria-hidden="true"
+      ></span>
+
+      <div class="relative z-10">
+        <ThemePlayground client:load />
       </div>
 
       <span

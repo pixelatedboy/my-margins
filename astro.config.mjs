@@ -5,6 +5,7 @@ import mdx from '@astrojs/mdx';
 import expressiveCode from 'astro-expressive-code';
 import pagefind from 'astro-pagefind';
 import sitemap from '@astrojs/sitemap';
+import svelte from '@astrojs/svelte';
 
 import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
@@ -14,33 +15,28 @@ export default defineConfig({
   site: 'https://pixelatedboy.github.io',
   base: '/my-margins',
   trailingSlash: 'always',
-  integrations: [
-    expressiveCode({
-      themes: ['github-dark'],
-      styleOverrides: {
-        borderRadius: '8px',
-        codeFontSize: '14px',
-        codeLineHeight: '1.7',
-        // showLanguage: true,
-      },
-      // codeBackground: 'transparent',
-      plugins: [
-        pluginCollapsibleSections({
-          defaultClosed: false,
-            collapseStyle: 'arrow',
-        }),
-        pluginLineNumbers({
-          showLineNumbers: true,
-          numberStyle: 'normal',
-        }),
-      ],
-    }),
-    pagefind(),
-    sitemap({
-      filter: (page) => !page.endsWith('/rss.xml') && !page.endsWith('/robots.txt'),
-    }),
-    mdx(),
-  ],
+  integrations: [expressiveCode({
+    themes: ['github-dark'],
+    styleOverrides: {
+      borderRadius: '8px',
+      codeFontSize: '14px',
+      codeLineHeight: '1.7',
+      // showLanguage: true,
+    },
+    // codeBackground: 'transparent',
+    plugins: [
+      pluginCollapsibleSections({
+        defaultClosed: false,
+          collapseStyle: 'arrow',
+      }),
+      pluginLineNumbers({
+        showLineNumbers: true,
+        numberStyle: 'normal',
+      }),
+    ],
+  }), pagefind(), sitemap({
+    filter: (page) => !page.endsWith('/rss.xml') && !page.endsWith('/robots.txt'),
+  }), mdx(), svelte()],
   vite: {
     plugins: [tailwindcss()],
   },

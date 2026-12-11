@@ -15,6 +15,7 @@
     "@astrojs/mdx": "^7.0.5",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/svelte": "^9.1.7",
     "@expressive-code/plugin-collapsible-sections": "^0.44.1",
     "@expressive-code/plugin-frames": "^0.44.1",
     "@expressive-code/plugin-line-numbers": "^0.44.1",
@@ -23,7 +24,9 @@
     "astro": "^7.2.1",
     "astro-expressive-code": "^0.44.1",
     "astro-pagefind": "^2.0.1",
-    "tailwindcss": "^4.3.3"
+    "svelte": "^5.60.2",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
   },
   "description": "```sh npm create astro@latest -- --template minimal ```",
   "main": "index.js",

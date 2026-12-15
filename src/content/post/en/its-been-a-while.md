@@ -3,7 +3,7 @@ id: 'its-been-a-while'
 title: 'After a Long Time'
 description: 'I think it''s been about three months since I shut down my previous blog. But I''m back again...'
 date: 2026-11-6
-tags: ['Journaling']
+tags: ['Journaling', 'My Margins']
 author: 'pixelatedboy'
 ---
 

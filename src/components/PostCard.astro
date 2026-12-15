@@ -1,5 +1,9 @@
 ---
+import type { Lang } from '../i18n/config';
+import { formatDate, localePath, pluralize, useTranslations, format } from '../i18n/utils';
+
 interface Props {
+  lang: Lang;
   title: string;
   description: string;
   date: Date;
@@ -10,6 +14,7 @@ interface Props {
 }
 
 const {
+  lang,
   title,
   description,
   date,
@@ -57,13 +62,21 @@ const readingTime = Math.max(
   Math.ceil(wordCount / wordsPerMinute)
 );
 
-const persianDate = new Intl.DateTimeFormat('fa-IR', {
+const t = useTranslations(lang);
+const isRtl = lang === 'fa';
+
+const formattedDate = formatDate(lang, date, {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
-}).format(date);
+});
 
-const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
+const postUrl = localePath(lang, `${slug}/`);
+
+// "Forward" arrow: points left in RTL, right in LTR.
+const forwardArrow = isRtl
+  ? ['M19 12H5', 'm12 19-7-7 7-7']
+  : ['M5 12h14', 'm12 5 7 7-7 7'];
 ---
 
 <article class="post-card rounded-base border border-border bg-canvas">
@@ -114,7 +127,7 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
           </svg>
 
           <time datetime={date.toISOString()}>
-            {persianDate}
+            {formattedDate}
           </time>
         </span>
 
@@ -134,7 +147,7 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
             <path d="M12 7v5l3 2" />
           </svg>
 
-          <span>{readingTime} دقیقه مطالعه</span>
+          <span>{pluralize(readingTime, t.card.readTimeOne, t.card.readTimeOther)}</span>
         </span>
 
         <!-- Tags -->
@@ -142,7 +155,7 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
           <span class="flex flex-wrap items-center gap-1.5">
             {tags.map(tag => (
               <a
-                href={`${import.meta.env.BASE_URL}categories/${encodeURIComponent(tag)}/`}
+                href={localePath(lang, `categories/${encodeURIComponent(tag)}/`)}
                 class="tag-pill transition-colors hover:bg-accent-muted hover:text-accent"
                 onclick="event.stopPropagation()"
               >
@@ -159,8 +172,8 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
     {!image && (
       <a
         href={postUrl}
-        aria-label={`مطالعه پست ${title}`}
-        title="مطالعه پست"
+        aria-label={format(t.card.readPostNamed, { title })}
+        title={t.card.readPost}
         class="post-card-cta flex h-12 w-full shrink-0 items-center justify-center md:h-auto md:w-14 md:self-stretch"
       >
         <svg
@@ -173,8 +186,8 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          <path d="M19 12H5" />
-          <path d="m12 19-7-7 7-7" />
+          <path d={forwardArrow[0]} />
+          <path d={forwardArrow[1]} />
         </svg>
       </a>
     )}
@@ -199,14 +212,14 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
 
           <a
             href={postUrl}
-            aria-label={`مطالعه پست ${title}`}
+            aria-label={format(t.card.readPostNamed, { title })}
             class="post-card-image-btn absolute inset-0 flex items-center justify-center"
           >
             <span
               class="inline-flex items-center gap-1.5 rounded-full bg-canvas px-4 py-2 font-semibold text-fg shadow-sm"
               style="font-size: var(--text-step--1)"
             >
-              مطالعه پست
+              {t.card.readPost}
 
               <svg
                 class="h-4 w-4"
@@ -218,8 +231,8 @@ const postUrl = `${import.meta.env.BASE_URL}${slug}/`;
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="M19 12H5" />
-                <path d="m12 19-7-7 7-7" />
+                <path d={forwardArrow[0]} />
+                <path d={forwardArrow[1]} />
               </svg>
             </span>
           </a>

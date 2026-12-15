@@ -41,3 +41,14 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Internationalization (fa / en)
+
+The blog is two independent blogs sharing one design: Persian (RTL) at the site root, English (LTR) under `/en/`.
+
+- **UI strings**: `src/i18n/ui.ts` (one dictionary per language). Language config lives in `src/i18n/config.ts`.
+- **Content**: `src/content/post/<lang>/` and `src/content/page/<lang>/`. Each language has its own posts/pages; the filename is the URL slug.
+- **Pages**: the real page code is in `src/views/`. `src/pages/*` (fa) and `src/pages/en/*` (en) are thin wrappers that pass `lang`.
+- **Language switcher**: links to the same page in the other language if it exists (same slug), otherwise to the other home page.
+- **Adding a post in both languages**: create the file in both `post/fa/` and `post/en/` with the same filename to connect them.
+- **Direction**: use logical CSS (`margin-inline-start`, `text-align: start`, Tailwind `ps-*`/`text-start`) and `--flow` for hover nudges so styles work in both directions.

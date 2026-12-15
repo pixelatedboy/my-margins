@@ -3,35 +3,72 @@ import { ClientRouter } from "astro:transitions";
 import '../styles/global.css';
 import Search from '../components/Search.astro';
 import ThemePlayground from '../components/theme/ThemePlayground.svelte';
+import { langMeta, locales, otherLang, type Lang } from '../i18n/config';
+import { localePath, splitPath, useTranslations } from '../i18n/utils';
 
 interface Props {
   title: string;
+  lang: Lang;
   description?: string;
+  /**
+   * Locale-relative path of this page's counterpart in the other language
+   * (e.g. 'about/'). Omit when the same path exists in both languages;
+   * pass `null` when there is no counterpart (the switcher then links to the
+   * other language's home page and no hreflang tags are emitted).
+   */
+  alternate?: string | null;
+  /**
+   * Where the switcher should go when there is no true counterpart (`alternate` is null)
+   * but a related page exists, e.g. the category list for a single category.
+   */
+  switchTo?: string;
 }
 
-const { title, description = 'حاشیه‌های من' } = Astro.props;
+const { title, lang, alternate, switchTo } = Astro.props;
+const t = useTranslations(lang);
+const { dir } = langMeta[lang];
+const description = Astro.props.description ?? t.site.description;
+
 const baseUrl = import.meta.env.BASE_URL;
 const withBase = (path: string) => `${baseUrl}${path.replace(/^\/+/, '')}`;
-const currentPath = Astro.url.pathname;
-const normalizedCurrentPath = currentPath.startsWith(baseUrl)
-  ? `/${currentPath.slice(baseUrl.length)}`
-  : currentPath;
+
+// Path relative to the current locale root, e.g. '/posts/' for both /posts/ and /en/posts/.
+const { rest: currentRest } = splitPath(Astro.url.pathname);
+const normalizedCurrentPath = `/${currentRest}`;
+
+// Language switcher + hreflang alternates
+const other = otherLang(lang);
+const alternatePath = alternate === undefined ? currentRest : alternate;
+const switchHref = localePath(other, alternatePath ?? switchTo ?? '');
+const absoluteUrl = (target: Lang, path: string) =>
+  Astro.site ? new URL(localePath(target, path), Astro.site).href : localePath(target, path);
 
 const navItems = [
-  { href: '/', label: 'خانه', icon: 'home' },
-  { href: '/posts/', label: 'پست ها', icon: 'file-text' },
-  { href: '/about/', label: 'درباره من', icon: 'user' },
+  { href: '/', label: t.nav.home, icon: 'home' },
+  { href: '/posts/', label: t.nav.posts, icon: 'file-text' },
+  { href: '/about/', label: t.nav.about, icon: 'user' },
 ];
 ---
 
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang={lang} dir={dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.png')} />
+    {alternatePath !== null && (
+      <>
+        <link rel="alternate" hreflang={lang} href={absoluteUrl(lang, currentRest)} />
+        <link rel="alternate" hreflang={other} href={absoluteUrl(other, alternatePath)} />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={absoluteUrl('fa', lang === 'fa' ? currentRest : alternatePath)}
+        />
+      </>
+    )}
     <title>{title}</title>
     <script is:inline>
       // Restore appearance preferences before first paint.
@@ -83,13 +120,13 @@ const navItems = [
       <header class="sticky top-5 z-30 mt-5 mb-6">
         <div class="nav-shell flex min-h-16 items-center justify-between gap-3 border rounded-base px-4">
           <!-- Logo / Site Name -->
-          <a href={withBase('/')} class="flex min-w-0 items-center gap-2 font-semibold text-fg">
+          <a href={localePath(lang)} class="flex min-w-0 items-center gap-2 font-semibold text-fg">
              <!-- <span class="grid h-8 w-8 shrink-0 place-items-center rounded-base bg-accent text-white text-sm font-bold">ب</span> -->
-            <span class="truncate">حاشیه‌های من</span>
+            <span class="truncate">{t.site.name}</span>
           </a>
 
           <!-- Desktop Navigation -->
-          <nav class="hidden items-center gap-1 md:flex" aria-label="منوی اصلی">
+          <nav class="hidden items-center gap-1 md:flex" aria-label={t.nav.main}>
             {navItems.map(item => (
               <a
                 class:list={['nav-item inline-flex items-center gap-1.5 rounded-base px-3 py-2 transition-colors duration-200',
@@ -97,7 +134,7 @@ const navItems = [
                     ? 'bg-accent-muted text-accent'
                     : 'text-fg-muted hover:bg-hover hover:text-fg'
                 ]}
-                href={withBase(item.href)}
+                href={localePath(lang, item.href)}
               >
                 {item.icon === 'home' && (
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -124,13 +161,61 @@ const navItems = [
 
           <!-- Actions -->
           <div class="flex shrink-0 items-center gap-1">
+            <!-- Language menu -->
+            <div class="relative">
+              <button
+                type="button"
+                id="lang-menu-btn"
+                aria-expanded="false"
+                aria-controls="lang-menu"
+                class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-base px-2.5 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+                style="font-size: var(--text-step--1)"
+                title={t.langSwitch.title}
+                aria-label={t.langSwitch.title}
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+                </svg>
+                <span lang={lang}>{langMeta[lang].label}</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              <div
+                id="lang-menu"
+                hidden
+                class="absolute end-0 top-full z-40 mt-2 min-w-40 rounded-base border border-border bg-canvas p-1 shadow-lg"
+              >
+                {locales.map((code) => {
+                  const isCurrent = code === lang;
+                  const itemClass =
+                    'flex w-full items-center justify-between gap-6 rounded-base px-3 py-2 text-fg transition-colors hover:bg-hover';
+                  return isCurrent ? (
+                    <span lang={code} class={itemClass} aria-current="true">
+                      <span class="font-semibold">{langMeta[code].label}</span>
+                      <svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <a href={switchHref} hreflang={code} lang={code} data-astro-reload class={itemClass}>
+                      <span>{langMeta[code].label}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
             <!-- Mobile menu button -->
             <button
               type="button"
               id="mobile-menu-btn"
               aria-expanded="false"
               class="grid h-9 w-9 place-items-center rounded-base transition-colors hover:bg-hover md:hidden"
-              aria-label="منو"
+              aria-label={t.nav.menu}
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 5h16M4 12h16M4 19h16" />
@@ -143,14 +228,14 @@ const navItems = [
         <nav
           id="mobile-panel"
           class="mobile-panel mt-2 hidden rounded-base border border-border glass p-2 md:hidden"
-          aria-label="منوی موبایل"
+          aria-label={t.nav.mobile}
         >
           {navItems.map(item => (
             <a
               class:list={['flex items-center gap-2 rounded-base px-3 py-2 text-fg-muted hover:bg-hover hover:text-fg',
                 normalizedCurrentPath === item.href ? 'bg-accent-muted text-accent' : ''
               ]}
-              href={withBase(item.href)}
+              href={localePath(lang, item.href)}
               style="font-size: var(--text-step--1)"
             >
               {item.label}
@@ -166,27 +251,27 @@ const navItems = [
 
       <!-- Footer -->
       <footer class="mt-16 py-8 text-fg-muted" style="font-size: var(--text-step--1)">
-        <nav class="mb-6" aria-label="فوتر">
+        <nav class="mb-6" aria-label={t.nav.footer}>
           <div class="flex flex-wrap items-center justify-center gap-1">
-            <a href={withBase('/archives/')} class="footer-nav-link">آرشیو</a>
+            <a href={localePath(lang, 'archives/')} class="footer-nav-link">{t.nav.archive}</a>
             <span class="text-border">|</span>
-            <a href={withBase('/posts/')} class="footer-nav-link">پست ها</a>
+            <a href={localePath(lang, 'posts/')} class="footer-nav-link">{t.nav.posts}</a>
             <span class="text-border">|</span>
-            <a href={withBase('/about/')} class="footer-nav-link">درباره من</a>
+            <a href={localePath(lang, 'about/')} class="footer-nav-link">{t.nav.about}</a>
             <span class="text-border">|</span>
-            <a href={withBase('/')} class="footer-nav-link">خانه</a>
+            <a href={localePath(lang)} class="footer-nav-link">{t.nav.home}</a>
           </div>
         </nav>
         <div class="mb-6 border-t border-border"></div>
         <div class="flex justify-center">
-          <h3>طراحی شده توسط علیرضا...</h3>
+          <h3>{t.footer.credit}</h3>
         </div>
       </footer>
     </main>
 
     <!-- Bottom Dock Bar -->
     <div
-      transition:persist
+      transition:persist={`dock-${lang}`}
       class="dock-shell fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 border rounded-base p-1"
     >
       <div
@@ -195,15 +280,15 @@ const navItems = [
       >
         <div
           id="reading-progress"
-          class="absolute inset-y-0 right-0 w-0 bg-[var(--reading-progress-color)] transition-[width] duration-75"
+          class="absolute inset-y-0 start-0 w-0 bg-[var(--reading-progress-color)] transition-[width] duration-75"
         ></div>
       </div>
 
       <a
-        href={withBase('/archives/')}
+        href={localePath(lang, 'archives/')}
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
-        aria-label="ارشیو"
-        title="ارشیو"
+        aria-label={t.dock.archive}
+        title={t.dock.archive}
       >
         <svg
           class="h-4 w-4"
@@ -225,10 +310,10 @@ const navItems = [
       ></span>
 
       <a
-        href={withBase('/')}
+        href={localePath(lang)}
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
-        aria-label="خانه"
-        title="خانه"
+        aria-label={t.dock.home}
+        title={t.dock.home}
       >
         <svg
           class="h-4 w-4"
@@ -250,7 +335,7 @@ const navItems = [
       ></span>
 
       <div class="relative z-10">
-        <Search />
+        <Search lang={lang} />
       </div>
 
       <span
@@ -259,7 +344,7 @@ const navItems = [
       ></span>
 
       <div class="relative z-10">
-        <ThemePlayground client:load />
+        <ThemePlayground client:load dir={dir} t={t.theme} />
       </div>
 
       <span
@@ -271,8 +356,8 @@ const navItems = [
         type="button"
         id="dock-theme-toggle"
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
-        aria-label="تغییر حالت تاریک و روشن"
-        title="تغییر حالت تاریک و روشن"
+        aria-label={t.dock.themeToggle}
+        title={t.dock.themeToggle}
       >
         <svg
           id="dock-icon-sun"
@@ -310,8 +395,8 @@ const navItems = [
         type="button"
         id="back-to-top"
         class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
-        aria-label="بازگشت به بالا"
-        title="بازگشت به بالا"
+        aria-label={t.dock.backToTop}
+        title={t.dock.backToTop}
       >
         <svg
           class="h-4 w-4"
@@ -399,6 +484,40 @@ const navItems = [
         updateThemeIcons();
       }
 
+
+      // ===== Language menu =====
+
+      function closeLangMenu() {
+        const menu = document.getElementById('lang-menu');
+        const btn = document.getElementById('lang-menu-btn');
+        if (!menu || !btn) return;
+        menu.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        const menu = document.getElementById('lang-menu');
+        const btn = target.closest('#lang-menu-btn');
+
+        if (btn && menu) {
+          const willOpen = menu.hidden;
+          menu.hidden = !willOpen;
+          btn.setAttribute('aria-expanded', String(willOpen));
+          return;
+        }
+
+        if (!target.closest('#lang-menu')) closeLangMenu();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const menu = document.getElementById('lang-menu');
+        if (menu && !menu.hidden) {
+          closeLangMenu();
+          document.getElementById('lang-menu-btn')?.focus();
+        }
+      });
 
       // ===== Mobile Menu =====
 

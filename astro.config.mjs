@@ -15,6 +15,12 @@ export default defineConfig({
   site: 'https://pixelatedboy.github.io',
   base: '/my-margins',
   trailingSlash: 'always',
+  // Persian is the default language and lives at the site root; English lives under /en/.
+  i18n: {
+    defaultLocale: 'fa',
+    locales: ['fa', 'en'],
+    routing: { prefixDefaultLocale: false },
+  },
   integrations: [expressiveCode({
     themes: ['github-dark'],
     styleOverrides: {
@@ -35,7 +41,13 @@ export default defineConfig({
       }),
     ],
   }), pagefind(), sitemap({
-    filter: (page) => !page.endsWith('/rss.xml') && !page.endsWith('/robots.txt'),
+    filter: (page) =>
+      !page.endsWith('/rss.xml') && !page.endsWith('/robots.txt') && !page.endsWith('/404/'),
+    // Adds hreflang alternates between the two language versions of each page.
+    i18n: {
+      defaultLocale: 'fa',
+      locales: { fa: 'fa-IR', en: 'en-US' },
+    },
   }), mdx(), svelte()],
   vite: {
     plugins: [tailwindcss()],

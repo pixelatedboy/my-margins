@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Lang } from '../i18n/config';
+import { entrySlug, getPosts, type Post } from '../i18n/content';
+import { formatDate, localePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+
+// Group by year/month
+const grouped: Record<string, Post[]> = {};
+
+for (const post of posts) {
+  const d = post.data.date;
+  const year = formatDate(lang, d, { year: 'numeric' });
+  const month = formatDate(lang, d, { month: 'long' });
+
+  const key = `${month} ${year}`;
+
+  if (!grouped[key]) grouped[key] = [];
+  grouped[key].push(post);
+}
+---
+
+<BaseLayout lang={lang} title={t.archives.pageTitle}>
+  <section>
+    <h1
+      class="mb-10 font-bold tracking-tight"
+      style="font-size: var(--text-step-3)"
+    >
+      {t.archives.title}
+    </h1>
+
+    <div class="relative border-s border-border ps-6">
+      {Object.entries(grouped).map(([month, monthPosts]) => (
+        <div class="relative mb-10 last:mb-0">
+          <!-- Month -->
+          <div
+            class="absolute -start-[31px] top-1 size-3 rounded-full border-2 border-bg bg-fg"
+          ></div>
+
+          <h2
+            class="mb-4 font-semibold text-fg-muted"
+            style="font-size: var(--text-step-1)"
+          >
+            {month}
+          </h2>
+
+          <!-- Posts -->
+          <div class="space-y-1">
+            {monthPosts.map((post) => {
+              const day = formatDate(lang, post.data.date, { day: 'numeric' });
+
+              return (
+                <a
+                  href={localePath(lang, `${entrySlug(post)}/`)}
+                  class="group flex items-center gap-4 rounded-base px-3 py-2 transition-colors hover:bg-hover"
+                >
+                  <span
+                    class="w-8 shrink-0 tabular-nums text-fg-muted"
+                  >
+                    {day}
+                  </span>
+
+                  <span class="font-medium transition-colors group-hover:text-fg">
+                    {post.data.title}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

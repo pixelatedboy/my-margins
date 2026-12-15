@@ -1,10 +1,21 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+// Content is organised per language:
+//   src/content/post/fa/<slug>.md   src/content/post/en/<slug>.md
+//   src/content/page/fa/<slug>.md   src/content/page/en/<slug>.md
+// Entry ids become "<lang>/<slug>" (see src/i18n/content.ts for helpers).
+const stripExtension = ({ entry }: { entry: string }) =>
+  entry.replace(/\.(md|mdx)$/, '');
+
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/post' }),
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/post',
+    generateId: stripExtension,
+  }),
   schema: z.object({
-    id: z.string(),
+    id: z.string().optional(),
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
@@ -18,6 +29,7 @@ const page = defineCollection({
   loader: glob({
     pattern: '**/*.{md,mdx}',
     base: './src/content/page',
+    generateId: stripExtension,
   }),
   schema: z.object({
     title: z.string(),

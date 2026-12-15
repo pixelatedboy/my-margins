@@ -1,0 +1,62 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { otherLang, type Lang } from '../i18n/config';
+import { entrySlug, getPageSlugs, type Page } from '../i18n/content';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  page: Page;
+}
+
+const { lang, page } = Astro.props;
+const t = useTranslations(lang);
+const slug = entrySlug(page);
+const { Content } = await render(page);
+
+// Only link the language switcher to this page if it has been translated.
+const hasTranslation = (await getPageSlugs(otherLang(lang))).has(slug);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${page.data.title} - ${t.site.name}`}
+  description={page.data.description}
+  alternate={hasTranslation ? `page/${slug}/` : null}
+>
+  <article>
+    <!-- page Header -->
+    <header class="mb-8">
+      <h1 class="font-bold tracking-tight" style="font-size: var(--text-step-3)">
+        {page.data.title}
+      </h1>
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-fg-muted" style="font-size: var(--text-step--1)">
+        {page.data.author && (
+          <span class="inline-flex items-center gap-1.5">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>{page.data.author}</span>
+          </span>
+        )}
+      </div>
+      {page.data.image && (
+        <div class="mt-6 overflow-hidden rounded-base">
+          <img
+            src={page.data.image}
+            alt={page.data.title}
+            class="w-full object-cover"
+            style="max-height: 24rem"
+          />
+        </div>
+      )}
+    </header>
+
+    <!-- page Content -->
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

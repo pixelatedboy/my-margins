@@ -1,28 +1,38 @@
 ---
+import type { Lang } from '../i18n/config';
+import { format, useTranslations } from '../i18n/utils';
+
 interface Props {
+  lang: Lang;
   author?: string;
   licenseName?: string;
   licenseUrl?: string;
 }
 
+const { lang } = Astro.props;
+const t = useTranslations(lang).license;
+
 const {
   author = "PixelatedBoy",
   licenseName = "CC BY-NC-SA 4.0",
-  licenseUrl = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fa",
+  licenseUrl = t.url,
 } = Astro.props;
+
+// The sentence contains markup around the author, so split it around the placeholder.
+const [beforeAuthor, afterAuthor] = format(t.publishedBy, { author: '\u0000' }).split('\u0000');
 ---
 
-<aside class="post-license" aria-label="مجوز استفاده از نوشته">
+<aside class="post-license" aria-label={t.aria}>
   <div class="license-header">
     <span class="license-symbol" aria-hidden="true">CC</span>
     <div>
-      <p class="license-eyebrow">دربارهٔ حقوق این نوشته</p>
-      <h2 class="license-title">مجوز استفاده و بازنشر</h2>
+      <p class="license-eyebrow">{t.eyebrow}</p>
+      <h2 class="license-title">{t.title}</h2>
     </div>
   </div>
 
   <p class="license-description">
-    این نوشته از سوی <strong>{author}</strong> تحت مجوز زیر منتشر شده است:
+    {beforeAuthor}<strong>{author}</strong>{afterAuthor}
   </p>
 
   <a
@@ -37,14 +47,14 @@ const {
     </svg>
   </a>
 
-  <div class="license-terms" aria-label="شرایط مجوز">
-    <span><b>BY</b> ذکر نام پدیدآورنده</span>
-    <span><b>NC</b> استفادهٔ غیرتجاری</span>
-    <span><b>SA</b> انتشار با همان مجوز</span>
+  <div class="license-terms" aria-label={t.termsAria}>
+    <span><b>BY</b> {t.by}</span>
+    <span><b>NC</b> {t.nc}</span>
+    <span><b>SA</b> {t.sa}</span>
   </div>
 
   <p class="license-note">
-    برای آگاهی از جزئیات و شرایط استفاده، متن کامل مجوز را مطالعه کنید.
+    {t.note}
   </p>
 </aside>
 

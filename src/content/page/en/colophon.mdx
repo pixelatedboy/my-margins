@@ -1,0 +1,111 @@
+---
+title: "Behind the Margins"
+description: "The story, design philosophy and technology behind My Margins."
+author: "PixelatedBoy"
+---
+
+import SectionTitle from "../../../components/colophon/SectionTitle.astro";
+import TechItem from "../../../components/colophon/TechItem.astro";
+import Icon from "../../../components/colophon/Icon.astro";
+
+<blockquote>
+  Every corner of the internet can be a place for ideas to live.
+</blockquote>
+
+“My Margins” is an attempt to build such a place: an independent corner of the internet where I can write, think, experiment, and share things that might not otherwise find a home.
+
+This blog isn't meant to be limited to a single topic. Sometimes I write about technology and programming, sometimes I talk about what I've experienced and learned, and sometimes I record thoughts I don't want to forget.
+
+This place is meant to be a reflection of my interests, my curiosity, and the path my thinking takes.
+
+<SectionTitle title="Design philosophy" icon="palette" />
+
+For me, simplicity doesn't mean removing details; it means leaving enough room for the things that matter.
+
+In designing this blog, I tried to build an environment that is minimal, readable, and free of unnecessary clutter. A place where the design serves the content instead of competing with it for attention.
+
+I wanted the reading experience to feel as natural as possible, without distracting elements or needless complexity.
+
+<SectionTitle title="Technologies used" icon="code" />
+
+This blog is built with tools and technologies from the modern web. They're choices that, beyond meeting technical needs, match my love of modern software and web development.
+
+<TechItem
+  name="Astro"
+  href="https://astro.build/"
+  description="The core framework of the site, used to build it quickly and generate static pages."
+/>
+
+<TechItem
+  name="Svelte"
+  href="https://svelte.dev/"
+  description="The UI framework behind the blog's interactive parts. In this project, Svelte powers the Theme Playground tool and the interactions for customizing the blog's appearance."
+/>
+
+
+<TechItem
+  name="TypeScript"
+  href="https://www.typescriptlang.org/"
+  description="For more structured development and more confidence in the code."
+/>
+
+<TechItem
+  name="Tailwind CSS"
+  href="https://tailwindcss.com/"
+  description="For designing and building the user interface."
+/>
+
+<TechItem
+  name="Markdown & MDX"
+  href="https://mdxjs.com/"
+  description="For writing content and combining posts with reusable components."
+/>
+
+<TechItem
+  name="Expressive Code"
+  href="https://expressive-code.com/"
+  description="For displaying code snippets in a readable and more beautiful way."
+/>
+
+<TechItem
+  name="Pagefind"
+  href="https://pagefind.app/"
+  description="For making the posts searchable."
+/>
+
+Alongside these tools, the Astro ecosystem is also used to generate the RSS feed and the sitemap.
+
+<SectionTitle title="Infrastructure and publishing" icon="globe" />
+
+The blog's pages are generated statically and served through GitHub Pages.
+
+The project's source code is also publicly available. If you're interested in the technical details or the development process, you can take a look at its repository.
+
+<div class="flex items-center gap-2 my-5">
+  <Icon name="github" size={21} />
+  <a
+    href="https://github.com/pixelatedboy/my-margins"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="font-semibold hover:underline"
+  >
+    View the project repository on GitHub
+  </a>
+</div>
+
+<SectionTitle title="About the maker" icon="user" />
+
+I'm **PixelatedBoy**, a programmer who loves building new things, learning, and chasing big ideas.
+
+For me, programming isn't just writing code; it's a way of turning imagination into reality. Building this blog is part of that same journey.
+
+“My Margins” is not a finished project. It will change over time, new parts will be added, and some of today's decisions will probably give way to new ideas.
+
+And maybe that very unfinishedness is part of its charm.
+
+---
+
+<div class="text-center py-8">
+  <p class="text-lg font-bold mb-2">A boy with big ideas!</p>
+  <p class="text-sm text-fg-muted">Made with curiosity, creativity, and a little bit of code.</p>
+</div>

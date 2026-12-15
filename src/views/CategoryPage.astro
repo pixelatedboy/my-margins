@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import type { Lang } from '../i18n/config';
+import { entrySlug, getPosts } from '../i18n/content';
+import { format, localePath, pluralize, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  tag: string;
+}
+
+const { lang, tag } = Astro.props;
+const t = useTranslations(lang);
+const posts = (await getPosts(lang)).filter(post => (post.data.tags || []).includes(tag));
+---
+
+<!-- Tags are translated per language, so a category has no counterpart: the switcher goes to the other language's category list. -->
+<BaseLayout lang={lang} title={format(t.categories.tagPageTitle, { tag })} alternate={null} switchTo="categories/">
+  <section>
+    <a
+      href={localePath(lang, 'categories/')}
+      class="mb-4 inline-flex items-center gap-1.5 rounded-base px-3 py-1.5 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+      style="font-size: var(--text-step--1)"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5m7-7l-7 7l7 7" />
+      </svg>
+      <span>{t.categories.all}</span>
+    </a>
+
+    <h1 class="mb-2 font-bold tracking-tight" style="font-size: var(--text-step-3)">
+      <span class="text-accent">#{tag}</span>
+    </h1>
+    <p class="mb-6 text-fg-muted" style="font-size: var(--text-step--1)">
+      {pluralize(posts.length, t.categories.postCountOne, t.categories.postCountOther)}
+    </p>
+
+    <div class="space-y-4">
+      {posts.map(post => (
+        <PostCard
+          lang={lang}
+          title={post.data.title}
+          description={post.data.description}
+          date={post.data.date}
+          slug={entrySlug(post)}
+          tags={post.data.tags}
+          image={post.data.image}
+        />
+      ))}
+    </div>
+
+    {posts.length === 0 && (
+      <p class="py-12 text-center text-fg-muted">{t.categories.emptyTag}</p>
+    )}
+  </section>
+</BaseLayout>

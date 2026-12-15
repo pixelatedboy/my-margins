@@ -85,8 +85,28 @@ html.theme-transition *::after {
 
 /* ===== Base Styles ===== */
 html {
-  direction: rtl;
   scroll-behavior: smooth;
+}
+
+/*
+ * Writing direction is driven by <html dir>, set per language in BaseLayout.
+ * --flow is +1 / -1 so hover nudges and slide-ins can follow the reading
+ * direction: translateX(calc(var(--flow) * 3px)) moves "forward" in both.
+ * --text-start / --text-end are physical sides for the rare box that is forced
+ * to dir="ltr" (emails, URLs) but should still align with the page direction.
+ */
+html[dir='rtl'] {
+  direction: rtl;
+  --flow: -1;
+  --text-start: right;
+  --text-end: left;
+}
+
+html[dir='ltr'] {
+  direction: ltr;
+  --flow: 1;
+  --text-start: left;
+  --text-end: right;
 }
 
 body {
@@ -184,7 +204,7 @@ body {
 }
 
 .prose ul, .prose ol {
-  padding-right: 1.5em;
+  padding-inline-start: 1.5em;
   margin-bottom: 1.25em;
 }
 
@@ -194,7 +214,7 @@ body {
 .prose li { margin-bottom: 0.5em; }
 
 .prose blockquote {
-  border-right: 4px solid var(--accent);
+  border-inline-start: 4px solid var(--accent);
   padding: 0.75em 1.25em;
   margin: 1.5em 0;
   background-color: var(--muted);
@@ -248,7 +268,7 @@ body {
 .prose th, .prose td {
   border: 1px solid var(--border);
   padding: 0.75em 1em;
-  text-align: right;
+  text-align: start;
 }
 
 .prose th {
@@ -307,7 +327,7 @@ body {
 }
 
 .post-card-cta:hover .post-card-cta-arrow {
-  transform: translateX(-3px);
+  transform: translateX(calc(var(--flow) * 3px));
 }
 
 /* With-thumbnail state: image zooms slightly, a color filter and a button fade in on hover */

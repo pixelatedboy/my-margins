@@ -1,0 +1,10 @@
+---
+import StaticPage from '../../../views/StaticPage.astro';
+import { getPagePaths } from '../../../i18n/content';
+
+export const getStaticPaths = () => getPagePaths('en');
+
+const { page } = Astro.props;
+---
+
+<StaticPage lang="en" page={page} />

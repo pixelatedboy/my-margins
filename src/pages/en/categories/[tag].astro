@@ -1,0 +1,10 @@
+---
+import CategoryPage from '../../../views/CategoryPage.astro';
+import { getTagPaths } from '../../../i18n/content';
+
+export const getStaticPaths = () => getTagPaths('en');
+
+const { tag } = Astro.props;
+---
+
+<CategoryPage lang="en" tag={tag} />

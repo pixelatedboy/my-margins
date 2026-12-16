@@ -10,7 +10,7 @@ const stripExtension = ({ entry }: { entry: string }) =>
 
 const blog = defineCollection({
   loader: glob({
-    pattern: '**/*.md',
+    pattern: '**/*.{md,mdx}',
     base: './src/content/post',
     generateId: stripExtension,
   }),

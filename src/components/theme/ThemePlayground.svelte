@@ -33,7 +33,7 @@
   let isPresetsOpen = false;
   let hue = 260;
   let chroma = 0.01;
-  let lightness = 0.3;
+  let lightness = 0.36;
   let activePreset = 'graphite';
 
   $: accentColor = `oklch(${lightness} ${chroma} ${hue})`;

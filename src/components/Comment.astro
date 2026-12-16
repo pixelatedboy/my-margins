@@ -1,0 +1,133 @@
+
+---
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isRtl = lang === 'fa';
+---
+
+<section
+  class="comments mt-12 border-t border-border pt-8"
+  dir={isRtl ? 'rtl' : 'ltr'}
+  data-giscus-container
+  data-lang={lang}
+>
+  <h2
+    class="mb-6 font-bold text-fg"
+    style="font-size: var(--text-step-1)"
+  >
+    {isRtl ? 'دیدگاه‌ها' : 'Comments'}
+  </h2>
+</section>
+
+<script>
+  const GISCUS_ORIGIN = 'https://giscus.app';
+
+  function getGiscusTheme(): string {
+    return document.documentElement.classList.contains('dark')
+      ? 'dark_dimmed'
+      : 'light';
+  }
+
+  function syncGiscusTheme() {
+    const iframe = document.querySelector<HTMLIFrameElement>(
+      'iframe.giscus-frame'
+    );
+
+    iframe?.contentWindow?.postMessage(
+      {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(),
+          },
+        },
+      },
+      GISCUS_ORIGIN
+    );
+  }
+
+  function mountGiscus() {
+    const container = document.querySelector<HTMLElement>(
+      '[data-giscus-container]'
+    );
+
+    if (!container || container.dataset.mounted === 'true') {
+      return;
+    }
+
+    container.dataset.mounted = 'true';
+
+    const script = document.createElement('script');
+
+    script.src = `${GISCUS_ORIGIN}/client.js`;
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+
+    const config: Record<string, string> = {
+      repo: 'pixelatedboy/my-margins',
+      repoId: 'R_kgDOWJyb-A',
+      category: 'Announcements',
+      categoryId: 'DIC_kwDOWJyb-M4DNnwC',
+      mapping: 'url',
+      strict: '0',
+      reactionsEnabled: '1',
+      emitMetadata: '1',
+      inputPosition: 'top',
+      theme: getGiscusTheme(),
+      lang: container.dataset.lang ?? 'fa',
+      loading: 'lazy',
+    };
+
+    for (const [key, value] of Object.entries(config)) {
+      script.dataset[key] = value;
+    }
+
+    container.appendChild(script);
+  }
+
+  // Detect dark/light mode changes.
+  const themeObserver = new MutationObserver(syncGiscusTheme);
+
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
+
+  // Detect Giscus iframe creation and loading.
+  const frameObserver = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+
+        const frame =
+          node.matches('iframe.giscus-frame')
+            ? node as HTMLIFrameElement
+            : node.querySelector<HTMLIFrameElement>(
+                'iframe.giscus-frame'
+              );
+
+        if (frame) {
+          frame.addEventListener('load', syncGiscusTheme, {
+            once: true,
+          });
+
+          syncGiscusTheme();
+        }
+      }
+    }
+  });
+
+  frameObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
+
+  // Initial page load and Astro client-side navigation.
+  document.addEventListener('astro:page-load', mountGiscus);
+
+  mountGiscus();
+</script>

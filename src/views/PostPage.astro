@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostLicense from '../components/PostLicense.astro';
+import Comment from '../components/Comment.astro';
 import { otherLang, type Lang } from '../i18n/config';
 import { entrySlug, getPostSlugs, getPosts, type Post } from '../i18n/content';
 import { formatDate, localePath, pluralize, useTranslations } from '../i18n/utils';
@@ -160,5 +161,8 @@ const navLinks = isRtl
         </a>
       ) : <div />)}
     </nav>
+
+    <Comment lang={lang} />
+
   </article>
 </BaseLayout>

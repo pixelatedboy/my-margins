@@ -1,0 +1,73 @@
+---
+import type { Lang } from '../i18n/config';
+import type { Post } from '../i18n/content';
+
+import { getPosts, entrySlug } from '../i18n/content';
+import { useTranslations } from '../i18n/utils';
+import PostCard from '../components/PostCard.astro';
+
+interface Props {
+  lang: Lang;
+  post: Post;
+}
+
+const { lang, post } = Astro.props;
+
+const t = useTranslations(lang);
+
+const posts = await getPosts(lang);
+
+const otherPosts = posts.filter(
+  (item) => item.id !== post.id
+);
+
+const currentTags = new Set(post.data.tags ?? []);
+
+const relatedPosts = otherPosts.filter((item) =>
+  (item.data.tags ?? []).some((tag) => currentTags.has(tag))
+);
+
+const hasRelatedPosts = relatedPosts.length > 0;
+
+const recommendations = (
+  hasRelatedPosts ? relatedPosts : otherPosts
+).slice(0, 3);
+
+const heading = lang === 'fa'
+  ? hasRelatedPosts
+    ? 'مطالب مرتبط'
+    : 'تازه‌ترین نوشته‌ها'
+  : hasRelatedPosts
+    ? 'Related Posts'
+    : 'Latest Posts';
+---
+
+{recommendations.length > 0 && (
+  <section
+    class="mt-12 border-t border-border pt-8"
+    aria-labelledby="related-posts-heading"
+  >
+    <h2
+      id="related-posts-heading"
+      class="mb-6 font-semibold"
+      style="font-size: var(--text-step-2)"
+    >
+      {heading}
+    </h2>
+
+    <div class="flex flex-col gap-4">
+      {recommendations.map((item) => (
+        <PostCard
+          lang={lang}
+          title={item.data.title}
+          description={item.data.description}
+          date={item.data.date}
+          slug={entrySlug(item)}
+          body={item.body}
+          tags={item.data.tags}
+          image={item.data.image}
+        />
+      ))}
+    </div>
+  </section>
+)}

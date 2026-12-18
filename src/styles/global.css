@@ -118,6 +118,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* English pages use Inter; Persian pages keep Vazirmatn. */
+html[lang='en'] body {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+
 /* ===== Utility Classes ===== */
 .max-content-width {
   max-width: var(--layout-content-width);

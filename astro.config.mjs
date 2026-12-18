@@ -12,8 +12,8 @@ import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://pixelatedboy.github.io',
-  base: '/my-margins',
+  site: 'https://pixelatedboy.is-a.dev',
+  // base: '/my-margins',
   trailingSlash: 'always',
   // Persian is the default language and lives at the site root; English lives under /en/.
   i18n: {

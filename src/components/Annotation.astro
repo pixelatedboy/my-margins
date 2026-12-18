@@ -1,0 +1,245 @@
+---
+interface Props {
+  /** Draw a loose circle/box around the slot, or a hand-drawn underline. */
+  type?: 'circle' | 'underline';
+  /** Any CSS color. The default is a lively marker green. */
+  color?: string;
+  /** Animation duration in milliseconds. */
+  duration?: number;
+  /** Delay before drawing starts, in milliseconds. */
+  delay?: number;
+  /** SVG stroke width. */
+  strokeWidth?: number;
+  /** Set false to replay the animation every time the mark enters the viewport. */
+  once?: boolean;
+  class?: string;
+}
+
+const {
+  type = 'circle',
+  color = '#16a34a',
+  duration = 900,
+  delay = 0,
+  strokeWidth = 3.5,
+  once = true,
+  class: className = '',
+} = Astro.props;
+
+const uid = Math.random().toString(36).slice(2, 9);
+---
+
+<mark
+  id={`annotation-${uid}`}
+  class:list={['hand-annotation', `hand-annotation--${type}`, className]}
+  data-annotation
+  data-ann-type={type}
+  data-ann-once={String(once)}
+  style={[
+    `--ann-color: ${color};`,
+    `--ann-duration: ${duration}ms;`,
+    `--ann-delay: ${delay}ms;`,
+    `--ann-stroke: ${strokeWidth};`,
+  ].join(' ')}
+>
+  <slot />
+</mark>
+
+<style is:global>
+  .hand-annotation {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.08em;
+    color: inherit;
+    background: transparent;
+    isolation: isolate;
+  }
+
+  .hand-annotation svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  html[dir='rtl'] .hand-annotation svg {
+    transform: translate(-50%, -50%) scaleX(-1);
+  }
+
+  .hand-annotation path {
+    fill: none;
+    stroke: var(--ann-color, #16a34a);
+    stroke-width: var(--ann-stroke, 3.5);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.95;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .hand-annotation svg.is-drawn path {
+    animation: hand-annotation-draw var(--ann-duration, 900ms)
+      cubic-bezier(0.42, 0, 0.2, 1) var(--ann-delay, 0ms) forwards;
+  }
+
+  @keyframes hand-annotation-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hand-annotation path {
+      animation: none !important;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  type AnnotationMark = HTMLElement & {
+    annotationObserver?: IntersectionObserver;
+    annotationResizeObserver?: ResizeObserver;
+  };
+
+  // Small deterministic PRNG so a resize redraw looks like the same hand, not a new one.
+  const seededRandom = (seed: number) => {
+    let value = seed % 2147483647;
+    if (value <= 0) value += 2147483646;
+    return () => {
+      value = (value * 16807) % 2147483647;
+      return (value - 1) / 2147483646;
+    };
+  };
+
+  const makeUnderlinePath = (width: number, height: number, random: () => number) => {
+    const startX = 3;
+    const endX = width - 3;
+    const y = height * 0.7;
+    const wobble = Math.max(1, Math.min(4, height * 0.08)) * (0.75 + random() * 0.5);
+    const segments = Math.max(3, Math.round(width / 55));
+    const segmentWidth = (endX - startX) / segments;
+
+    let path = `M ${startX.toFixed(2)} ${(y + (random() - 0.5) * wobble).toFixed(2)}`;
+    for (let index = 0; index < segments; index += 1) {
+      const x1 = startX + segmentWidth * (index + 0.38);
+      const x2 = startX + segmentWidth * (index + 0.72);
+      const x = startX + segmentWidth * (index + 1);
+      const y1 = y + (random() - 0.5) * wobble * 1.7;
+      const y2 = y + (random() - 0.5) * wobble * 1.7;
+      path += ` C ${x1.toFixed(2)} ${y1.toFixed(2)}, ${x2.toFixed(2)} ${y2.toFixed(2)}, ${x.toFixed(2)} ${(y + (random() - 0.5) * wobble).toFixed(2)}`;
+    }
+    return path;
+  };
+
+  const makeCirclePath = (width: number, height: number, random: () => number) => {
+    const insetX = Math.max(4, width * 0.035);
+    const insetY = Math.max(3.5, height * 0.08);
+    const left = insetX;
+    const right = width - insetX;
+    const top = insetY;
+    const bottom = height - insetY;
+    const wobbleX = Math.max(1.5, width * 0.012);
+    const wobbleY = Math.max(1.2, height * 0.025);
+
+    const n = (amount: number) => amount * (random() - 0.5);
+    const x = (value: number) => value.toFixed(2);
+    const y = (value: number) => value.toFixed(2);
+
+    return [
+      `M ${x(left + width * 0.13)} ${y(top + n(wobbleY))}`,
+      `C ${x(left + width * 0.34)} ${y(top - wobbleY + n(wobbleY))}, ${x(left + width * 0.63)} ${y(top + wobbleY + n(wobbleY))}, ${x(right - width * 0.08)} ${y(top + n(wobbleY))}`,
+      `C ${x(right + wobbleX * 0.7)} ${y(top + height * 0.18 + n(wobbleY))}, ${x(right + wobbleX)} ${y(top + height * 0.56 + n(wobbleY))}, ${x(right - width * 0.04)} ${y(bottom + n(wobbleY))}`,
+      `C ${x(left + width * 0.68)} ${y(bottom + wobbleY + n(wobbleY))}, ${x(left + width * 0.32)} ${y(bottom - wobbleY + n(wobbleY))}, ${x(left + width * 0.08)} ${y(bottom + n(wobbleY))}`,
+      `C ${x(left - wobbleX * 0.7)} ${y(top + height * 0.65 + n(wobbleY))}, ${x(left - wobbleX * 0.3)} ${y(top + height * 0.28 + n(wobbleY))}, ${x(left + width * 0.13)} ${y(top + n(wobbleY))}`,
+      'Z',
+    ].join(' ');
+  };
+
+  const drawAnnotation = (mark: AnnotationMark) => {
+    const type = mark.dataset.annType === 'underline' ? 'underline' : 'circle';
+    const rect = mark.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const horizontalPad = type === 'circle' ? 10 : 6;
+    const verticalPad = type === 'circle' ? 8 : 6;
+    const width = Math.max(16, rect.width + horizontalPad * 2);
+    const height = Math.max(14, rect.height + verticalPad * 2);
+
+    mark.querySelector('svg')?.remove();
+
+    const seed = Number(mark.dataset.seed || Date.now() % 100000);
+    mark.dataset.seed = String(seed);
+    const random = seededRandom(seed + (type === 'circle' ? 13 : 29));
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${width.toFixed(2)} ${height.toFixed(2)}`);
+    svg.setAttribute('width', width.toFixed(2));
+    svg.setAttribute('height', height.toFixed(2));
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('annotation-svg');
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', type === 'underline'
+      ? makeUnderlinePath(width, height, random)
+      : makeCirclePath(width, height, random));
+    path.setAttribute('pathLength', '1');
+
+    svg.append(path);
+    mark.append(svg);
+  };
+
+  const initAnnotation = (mark: AnnotationMark) => {
+    if (mark.dataset.annotationReady === 'true') return;
+    mark.dataset.annotationReady = 'true';
+
+    const redraw = () => {
+      const wasDrawn = mark.querySelector('svg')?.classList.contains('is-drawn') ?? false;
+      drawAnnotation(mark);
+      if (wasDrawn) mark.querySelector('svg')?.classList.add('is-drawn');
+    };
+
+    redraw();
+    if ('fonts' in document) {
+      document.fonts.ready.then(redraw).catch(() => undefined);
+    }
+
+    if ('ResizeObserver' in window) {
+      mark.annotationResizeObserver?.disconnect();
+      mark.annotationResizeObserver = new ResizeObserver(redraw);
+      mark.annotationResizeObserver.observe(mark);
+    }
+
+    const once = mark.dataset.annOnce !== 'false';
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          if (!once) mark.querySelector('svg')?.classList.remove('is-drawn');
+          return;
+        }
+
+        const svg = mark.querySelector('svg');
+        if (!svg) redraw();
+        // Restart an existing animation, useful for once=false and page revisits.
+        mark.querySelector('svg')?.classList.remove('is-drawn');
+        void mark.querySelector('svg')?.getBoundingClientRect();
+        mark.querySelector('svg')?.classList.add('is-drawn');
+        if (once) mark.annotationObserver?.disconnect();
+      },
+      { threshold: 0.55 },
+    );
+
+    mark.annotationObserver?.disconnect();
+    mark.annotationObserver = observer;
+    observer.observe(mark);
+  };
+
+  const initAllAnnotations = () => {
+    document.querySelectorAll<AnnotationMark>('[data-annotation]').forEach(initAnnotation);
+  };
+
+  document.addEventListener('astro:page-load', initAllAnnotations);
+  initAllAnnotations();
+</script>

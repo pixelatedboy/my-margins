@@ -5,12 +5,13 @@ description: 'Sometimes I meet people who know nothing about an article yet say 
 date: 2026-11-12
 tags: ['Journaling']
 author: 'pixelatedboy'
+toc: true
 ---
 
 There's a bunch of people who know nothing about articles or about reading articles (though I don't know much either), yet they claim, "Dude, we read such-and-such article, and what a brilliant idea it had," and stuff like that...
 Well, this isn't really a topic I feel like writing about, and it doesn't matter much to me.
 The spark for this post is this:
-![@ltitayesh](/my-margins/ltitayesh-post.png)
+![@ltitayesh](/ltitayesh-post.png)
 *(The tweet, in Persian, says: "Guys, those articles you say you've read? They're called Instagram reels.")*
 
 And so the post you just saw in the image raised a question in me.

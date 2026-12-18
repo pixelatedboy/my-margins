@@ -5,6 +5,7 @@ description: 'I’ve recently made a few changes to my blog, and I thought I’d
 date: 2026-12-15
 tags: ['Astro', 'My Margins']
 author: 'pixelatedboy'
+toc: true
 ---
 
 Hey there!

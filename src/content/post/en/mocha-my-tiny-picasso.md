@@ -5,6 +5,7 @@ description: 'Lately I''ve been tinkering with AI models all the time. This time
 date: 2026-11-07
 tags: ['Python', 'AI']
 author: 'pixelatedboy' 
+toc: true
 ---
 
 For a few months now I've basically been messing around with AI models a lot. I've built plenty of models, which I'll talk about more in future posts.
@@ -21,7 +22,7 @@ I used the classic version, which is the plain old UNet, together with **Cross A
 
 Here's how my model works: first, a VAE turns the input noise into a latent. Next, the prompt is encoded with T5. Then Diffusion runs in that numerical representation, and after this step we use the VAE to turn the resulting latent into an image, and feed that image to a Super Resolution model to scale it up to larger dimensions.
 
-![Mocha Architecture](/my-margins/mocha-architecture.png)
+![Mocha Architecture](/mocha-architecture.png)
 
 ---
 

@@ -22,6 +22,7 @@ const blog = defineCollection({
     tags: z.array(z.string()).optional(),
     image: z.string().optional(),
     author: z.string().optional(),
+    toc: z.boolean().default(false),
   }),
 });
 

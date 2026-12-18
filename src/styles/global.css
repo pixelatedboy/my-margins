@@ -538,3 +538,9 @@ body {
   mask-image: linear-gradient(to top, transparent 50%, black 62.5%, black 100%);
   -webkit-mask-image: linear-gradient(to top, transparent 50%, black 62.5%, black 100%);
 }
+
+/* Keep anchored post sections clear of the sticky site header. */
+article .prose h2,
+article .prose h3 {
+  scroll-margin-top: 6rem;
+}

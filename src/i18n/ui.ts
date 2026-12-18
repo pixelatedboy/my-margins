@@ -128,6 +128,7 @@ const fa = {
 
   post: {
     titleSuffix: 'حاشیه‌های من',
+    tocTitle: 'فهرست مطالب',
   },
 
   categories: {
@@ -326,6 +327,7 @@ const en: Dictionary = {
 
   post: {
     titleSuffix: 'My Margins',
+    tocTitle: 'On this page',
   },
 
   categories: {

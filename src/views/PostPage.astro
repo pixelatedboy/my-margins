@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostLicense from '../components/PostLicense.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
 import Comment from '../components/Comment.astro';
+import TableOfContents from '../components/TableOfContents.astro';
 import { otherLang, type Lang } from '../i18n/config';
 import { entrySlug, getPostSlugs, getPosts, type Post } from '../i18n/content';
 import { formatDate, localePath, pluralize, useTranslations } from '../i18n/utils';
@@ -17,7 +18,7 @@ const { lang, post } = Astro.props;
 const t = useTranslations(lang);
 const isRtl = lang === 'fa';
 const slug = entrySlug(post);
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const formattedDate = formatDate(lang, post.data.date, {
   year: 'numeric',
@@ -133,9 +134,12 @@ const navLinks = isRtl
       )}
     </header>
 
-    <!-- Post Content -->
-    <div class="prose">
-      <Content />
+    <!-- Post Content and optional table of contents -->
+    <div class="post-layout" data-post-layout>
+      {post.data.toc && <TableOfContents headings={headings} lang={lang} title={t.post.tocTitle} />}
+      <div class="prose" data-post-content dir={isRtl ? 'rtl' : 'ltr'}>
+        <Content />
+      </div>
     </div>
 
     <PostLicense lang={lang} author={post.data.author ?? "PixelatedBoy"} />
@@ -169,3 +173,28 @@ const navLinks = isRtl
 
   </article>
 </BaseLayout>
+
+
+<style>
+  .post-layout {
+    /* Keep the sidebar on the physical right in both RTL and LTR posts. */
+    direction: rtl;
+    display: flex;
+    align-items: flex-start;
+    gap: 2.5rem;
+  }
+
+  .post-layout > [data-post-content] {
+    /* The element's dir attribute controls writing direction per post language. */
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .post-layout > [data-post-toc] {
+    flex: 0 0 14rem;
+  }
+
+  @media (max-width: 899px) {
+    .post-layout { display: block; }
+  }
+</style>

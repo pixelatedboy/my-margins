@@ -1,0 +1,430 @@
+/* Pejvak / My Margins — interactive database lab visual system */
+.db-series,.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.range-demo,.drive-demo{color:var(--fg);font-family:inherit;min-width:0}
+.db-series{--db-line:var(--border);--db-soft:var(--muted);--db-glow:var(--accent-muted);margin:2.5rem 0;isolation:isolate}
+.db-series__intro{position:relative;padding:1.35rem 0 1.55rem!important;border-block:1px solid var(--border)!important}
+.db-series__intro:after{content:"";position:absolute;inset-inline-start:0;bottom:-1px;width:5rem;height:2px;background:var(--accent)}
+.db-kicker{display:inline-flex;align-items:center;gap:.45rem;color:var(--accent-text)!important;font-size:.68rem!important;font-weight:750!important;letter-spacing:.075em}
+.db-kicker:before{content:"";width:.38rem;height:.38rem;border-radius:2px;background:var(--accent);box-shadow:0 0 0 3px var(--accent-muted)}
+.db-series__intro h2{font-size:clamp(1.5rem,3.2vw,2rem)!important;letter-spacing:-.035em;margin:.55rem 0!important;line-height:1.45!important}
+.db-series__intro p:last-child,.db-chapter__heading p{max-width:48rem;line-height:1.9;color:var(--fg-muted)!important;font-size:.9rem}
+.db-chapters{display:flex;gap:.45rem!important;overflow-x:auto;padding:.9rem 0!important;border-bottom:1px solid var(--border);scrollbar-width:thin;scroll-snap-type:x proximity}
+.db-chapters button{scroll-snap-align:start;display:flex;align-items:center;gap:.6rem;flex:none;min-height:2.65rem;padding:.55rem .8rem!important;border:1px solid transparent!important;border-radius:var(--radius-xs)!important;background:transparent!important;color:var(--fg-muted)!important;font:inherit;font-size:.78rem!important;transition:background .18s,border-color .18s,color .18s}
+.db-chapters button:hover{background:var(--muted)!important;color:var(--fg)!important}
+.db-chapters button.active{background:var(--accent-muted)!important;border-color:color-mix(in srgb,var(--accent) 45%,var(--border))!important;color:var(--fg)!important}
+.db-chapters__number{font:650 .65rem ui-monospace,monospace;color:var(--accent-text)!important;letter-spacing:0}
+.db-chapter{padding:1.5rem 0!important;min-width:0}
+.db-chapter__heading{margin-bottom:1.25rem!important}
+.db-chapter__heading h3{font-size:1.35rem!important;letter-spacing:-.025em;margin:.45rem 0 .25rem!important}
+.db-series__footer{padding-top:1rem!important;border-top:1px solid var(--border);font: .75rem ui-monospace,monospace;color:var(--fg-muted)}
+.db-series button,.db-widget button,.sequence button,.resize-demo button,.compact-demo button,.index-demo button,.search-demo button,.sparse-demo button,.lsm-demo button,.tree-demo button{font-family:inherit;transition:transform .16s ease,border-color .16s ease,background .16s ease,opacity .16s ease}
+.db-series button:active,.db-widget button:active,.compact-demo button:active{transform:translateY(1px)}
+.db-primary,.db-series .db-primary{background:var(--accent)!important;color:white!important;border:1px solid var(--accent)!important;border-radius:var(--radius-xs)!important;padding:.55rem .95rem!important;font-size:.8rem!important;font-weight:650}
+.db-secondary,.db-series .db-secondary{background:var(--muted)!important;color:var(--fg)!important;border:1px solid var(--border)!important;border-radius:var(--radius-xs)!important;padding:.55rem .95rem!important;font-size:.8rem!important}
+.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.range-demo,.drive-demo{border:1px solid var(--border)!important;border-radius:var(--radius-xs)!important;background:color-mix(in srgb,var(--muted) 28%,transparent)!important;padding:1rem!important;overflow:hidden}
+.db-widget__top,.compact-head,.index-head,.sequence__head,.lsm-head{padding-bottom:.75rem;border-bottom:1px solid var(--border);margin-bottom:.85rem}
+.db-widget h4,.index-columns h4,.compact-head h4{font-size:.92rem!important;letter-spacing:-.015em}
+.db-widget input,.sparse-input input,.lsm-controls input,.tree-controls input,.index-demo input{background:var(--canvas)!important;border:1px solid var(--border)!important;border-radius:var(--radius-xs)!important;color:var(--fg)!important;padding:.6rem .7rem!important;min-height:2.45rem;font:inherit;font-size:.82rem!important;outline:none;transition:border-color .18s,box-shadow .18s}
+.db-widget input:focus,.sparse-input input:focus,.lsm-controls input:focus,.tree-controls input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-muted)!important}
+.db-widget button,.compact-actions button,.index-head button,.index-demo .secondary,.sparse-input button,.lsm-controls button,.tree-controls button{border:1px solid var(--border)!important;border-radius:var(--radius-xs)!important;background:var(--muted)!important;color:var(--fg)!important;padding:.52rem .75rem!important;font-size:.76rem!important;font-weight:600;cursor:pointer}
+.db-widget button:hover,.compact-actions button:hover,.index-head button:hover,.index-demo .secondary:hover,.lsm-controls button:hover,.tree-controls button:hover{border-color:var(--accent)!important}
+.db-widget .db-records{border:1px solid var(--border);border-radius:var(--radius-xs);overflow:hidden;background:var(--canvas)}
+.db-widget .db-record{min-height:2.65rem;padding:.25rem .7rem;border-bottom:1px solid var(--border)!important;font-size:.78rem!important}
+.db-widget .db-record:last-child{border-bottom:0!important}.db-widget .db-record.searched{background:var(--accent-muted)!important}
+.db-widget .db-offset{font: .66rem ui-monospace,monospace;opacity:.75}.db-widget code,.index-row code,.sparse-rows code,.lsm-layers code{font: .75rem ui-monospace,monospace;color:var(--accent-text)!important}
+.db-widget .db-message,.db-widget .db-bottom,.sequence__legend,.sequence__note,.resize-demo p,.resize-demo small,.compact-demo .hint,.index-demo>p,.sparse-demo>p,.lsm-demo>p,.tree-demo>p,.range-demo>p,.drive-demo>p{font-size:.78rem!important;line-height:1.8;color:var(--fg-muted)!important}
+.bytes{gap:3px!important}.bytes span{min-width:1.7rem!important;height:2rem!important;border-radius:3px!important;background:var(--canvas)!important;border-color:var(--border)!important;font-size:.7rem!important}.bytes .changed,.bytes .record-start{border-color:var(--accent)!important;background:var(--accent-muted)!important}
+.resize-track{gap:.5rem!important;overflow-x:auto!important;padding:.15rem .1rem .5rem}.resize-track>span{border-radius:var(--radius-xs)!important;background:var(--canvas)!important;border-color:var(--border)!important;padding:.65rem .75rem!important}.resize-track .long{background:var(--accent-muted)!important;border-color:var(--accent)!important}
+.segments{gap:.75rem!important}.segments section{background:var(--canvas);border-radius:var(--radius-xs)!important;border-color:var(--border)!important}.segments header{background:var(--muted)!important;padding:.65rem .75rem!important}.segments section>div{padding:.55rem .75rem!important}
+.index-columns{gap:.8rem!important}.index-columns section{border:1px solid var(--border);border-radius:var(--radius-xs);padding:.75rem;background:var(--canvas)}.index-columns h4{margin-bottom:.55rem!important}.index-row{min-height:2.25rem;border-color:var(--border)!important}.index-demo .secondary{margin-top:.25rem}
+.search-input,.sparse-input{gap:.5rem!important}.search-input input{min-width:0;flex:1;background:var(--canvas);border:1px solid var(--border);border-radius:var(--radius-xs);padding:.6rem .7rem;color:var(--fg);font:inherit}.search-input button,.sparse-input button{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.sparse-index{border:1px dashed var(--border);border-radius:var(--radius-xs);padding:.75rem!important;background:var(--canvas)}.sparse-index span{border-radius:3px!important}.sparse-rows{border:1px solid var(--border);border-radius:var(--radius-xs);overflow:hidden;background:var(--canvas)}.sparse-rows>div{padding:.55rem .75rem!important;border-color:var(--border)!important}.sparse-rows>div.hit{background:var(--accent-muted)!important}.sparse-rows>div.anchor{box-shadow:inset 3px 0 var(--accent)}
+.lsm-layers{max-width:none!important;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.65rem}.lsm-layers section{border-radius:var(--radius-xs)!important;background:var(--canvas)}.lsm-layers header{background:var(--muted)!important;padding:.65rem .75rem!important}.lsm-layers section>div{padding:.55rem .75rem!important}.flush-arrow{font-size:1rem!important}.lsm-controls{margin-top:1rem;gap:.65rem!important}.lsm-controls>div{gap:.45rem!important}.lsm-controls .primary{background:var(--accent)!important;border-color:var(--accent)!important;color:white!important}
+.tree-levels{position:relative;display:flex;flex-direction:column;gap:1.1rem!important;align-items:center;padding:1rem .5rem;border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--canvas)}.tree-level span{width:2.45rem!important;height:2.45rem!important;border-radius:50%!important;background:var(--muted)!important;border-color:var(--border-strong)!important;font-size:.72rem!important}.tree-level:first-child span{background:var(--accent-muted)!important;border-color:var(--accent)!important}.tree-controls{gap:.5rem!important}.tree-controls input{width:6rem}
+.range-values span{border-radius:3px!important;background:var(--canvas)}.range-values span.inside{background:var(--accent-muted)!important;border-color:var(--accent)!important}.range-demo input{accent-color:var(--accent)}
+.drive-grid{gap:.4rem!important}.drive-grid button{border-radius:3px!important;background:var(--canvas)!important;border-color:var(--border)!important;min-height:2.6rem}.drive-grid button.selected{background:var(--accent-muted)!important;border-color:var(--accent)!important;color:var(--fg)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+.db-series button:focus-visible,.db-widget button:focus-visible,.db-series input:focus-visible,.db-widget input:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+@media(max-width:600px){.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.range-demo,.drive-demo{padding:.8rem!important}.lsm-layers{grid-template-columns:1fr!important}.flush-arrow{transform:rotate(0deg)}.db-controls{grid-template-columns:1fr 1fr!important}.db-actions{grid-column:1/-1!important}.db-bottom{align-items:flex-start}.index-columns{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.db-series *,.db-widget *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Spacing normalization: keep the lab compact and predictable inside blog prose. */
+.db-series,
+.db-series * { box-sizing: border-box; }
+.db-series { margin-block: 1.75rem !important; }
+.db-series__intro { padding-block: 1.05rem 1.15rem !important; }
+.db-series__intro h2 { margin-block: .35rem .45rem !important; }
+.db-series__intro p:last-child { margin: 0 !important; }
+.db-chapters { padding-block: .65rem !important; gap: .35rem !important; }
+.db-chapters button { min-height: 2.35rem !important; padding: .42rem .65rem !important; }
+.db-chapter { padding-block: 1.05rem !important; }
+.db-chapter__heading { margin: 0 0 .85rem !important; }
+.db-chapter__heading h3 { margin: .25rem 0 .2rem !important; }
+.db-chapter__heading p { margin: 0 !important; line-height: 1.7 !important; }
+.db-series__footer { padding-top: .75rem !important; }
+
+/* Remove browser/theme paragraph and heading margins that compound inside demos. */
+.db-widget p,
+.sequence p,
+.resize-demo p,
+.compact-demo p,
+.index-demo p,
+.search-demo p,
+.sparse-demo p,
+.lsm-demo p,
+.tree-demo p,
+.range-demo p,
+.drive-demo p,
+.update-index p,
+.script-demo p { margin-block: .55rem 0 !important; }
+.db-widget h4,
+.compact-demo h4,
+.index-demo h4 { margin-block: 0 !important; line-height: 1.4 !important; }
+.db-widget__top,
+.compact-head,
+.index-head,
+.sequence__head,
+.lsm-head { margin-bottom: .65rem !important; padding-bottom: .6rem !important; }
+.db-widget,
+.sequence,
+.resize-demo,
+.compact-demo,
+.index-demo,
+.search-demo,
+.sparse-demo,
+.lsm-demo,
+.tree-demo,
+.range-demo,
+.drive-demo { padding: .85rem !important; }
+
+/* Form controls: consistent vertical rhythm and no oversized label gaps. */
+.db-controls,
+.lsm-controls,
+.tree-controls,
+.search-input,
+.sparse-input,
+.update-index .actions { gap: .5rem !important; }
+.db-controls label,
+.lsm-controls label,
+.tree-controls label,
+.range-demo label { gap: .25rem !important; margin: 0 !important; }
+.db-controls label span,
+.lsm-controls label span,
+.range-demo label { line-height: 1.45 !important; }
+.db-actions,
+.compact-actions,
+.lsm-controls > div,
+.tree-controls,
+.update-index .actions { gap: .4rem !important; }
+.db-widget input,
+.sparse-input input,
+.lsm-controls input,
+.tree-controls input,
+.index-demo input,
+.update-index input { min-height: 2.25rem !important; padding: .48rem .6rem !important; }
+.db-widget button,
+.compact-actions button,
+.index-head button,
+.index-demo .secondary,
+.sparse-input button,
+.lsm-controls button,
+.tree-controls button,
+.update-index button { min-height: 2.2rem; padding: .42rem .65rem !important; }
+
+/* Data views: compact rows, regular gaps, and aligned controls. */
+.db-widget .db-record { min-height: 2.35rem !important; padding: .2rem .6rem !important; }
+.bytes { gap: 2px !important; }
+.bytes span { min-width: 1.5rem !important; height: 1.8rem !important; }
+.resize-track { gap: .4rem !important; }
+.resize-track span { padding: .5rem .6rem !important; }
+.segments { gap: .55rem !important; }
+.segments header { padding: .5rem .65rem !important; }
+.segments section > div { padding: .42rem .65rem !important; }
+.index-columns { gap: .6rem !important; }
+.index-columns section { padding: .6rem !important; }
+.index-row { min-height: 2rem !important; }
+.sparse-index { padding: .6rem !important; }
+.sparse-rows > div { padding: .42rem .6rem !important; }
+.lsm-layers { gap: .5rem !important; }
+.lsm-layers header { padding: .5rem .65rem !important; }
+.lsm-layers section > div { padding: .42rem .65rem !important; }
+.lsm-controls { margin-top: .7rem !important; }
+.tree-levels { gap: .8rem !important; padding: .75rem .4rem !important; }
+.tree-level span { width: 2.2rem !important; height: 2.2rem !important; }
+.drive-grid { gap: .3rem !important; }
+.drive-grid button { min-height: 2.3rem !important; }
+
+@media (max-width: 600px) {
+  .db-series { margin-block: 1.25rem !important; }
+  .db-chapter { padding-block: .8rem !important; }
+  .db-widget,
+  .sequence,
+  .resize-demo,
+  .compact-demo,
+  .index-demo,
+  .search-demo,
+  .sparse-demo,
+  .lsm-demo,
+  .tree-demo,
+  .range-demo,
+  .drive-demo { padding: .7rem !important; }
+  .db-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .db-actions { display: flex; flex-wrap: wrap; grid-column: 1 / -1 !important; }
+  .db-bottom { gap: .5rem !important; }
+}
+
+/* Surface refinement: neutral, layered surfaces that adapt to both themes.
+   Avoid using the theme's generic muted token as a large-area fill: it can
+   become muddy or overly bright in dark mode. */
+.db-widget,
+.sequence,
+.resize-demo,
+.compact-demo,
+.index-demo,
+.search-demo,
+.sparse-demo,
+.lsm-demo,
+.tree-demo,
+.range-demo,
+.drive-demo {
+  background: color-mix(in srgb, var(--canvas) 95%, var(--fg)) !important;
+  border-color: color-mix(in srgb, var(--border) 82%, var(--fg)) !important;
+}
+
+.db-widget .db-records,
+.db-widget .db-records,
+.index-columns section,
+.sparse-index,
+.sparse-rows,
+.lsm-layers section,
+.tree-levels,
+.segments section,
+.bytes span,
+.resize-track>span,
+.range-values span,
+.drive-grid button {
+  background: color-mix(in srgb, var(--canvas) 97%, var(--fg)) !important;
+}
+
+.segments header,
+.lsm-layers header,
+.db-widget button,
+.compact-actions button,
+.index-head button,
+.index-demo .secondary,
+.sparse-input button,
+.lsm-controls button,
+.tree-controls button,
+.drive-grid button:not(.selected),
+.bytes span {
+  background: color-mix(in srgb, var(--canvas) 91%, var(--fg)) !important;
+}
+
+.db-chapters button:hover,
+.db-chapters button.active {
+  background: color-mix(in srgb, var(--accent-muted) 72%, var(--canvas)) !important;
+}
+
+.db-widget .db-record.searched,
+.sparse-rows > div.hit,
+.range-values span.inside,
+.bytes .changed,
+.bytes .record-start,
+.resize-track .long,
+.tree-level:first-child span,
+.drive-grid button.selected {
+  background: color-mix(in srgb, var(--accent-muted) 78%, var(--canvas)) !important;
+}
+
+.script-demo pre {
+  background: color-mix(in srgb, var(--canvas) 92%, var(--fg)) !important;
+  border-color: var(--border) !important;
+}
+
+/* Keep nested panels distinct without introducing bright, card-like blocks. */
+.db-widget .db-records,
+.sparse-rows,
+.index-columns section,
+.segments section,
+.lsm-layers section {
+  border-color: color-mix(in srgb, var(--border) 88%, var(--fg)) !important;
+}
+
+@media (prefers-contrast: more) {
+  .db-widget,
+  .sequence,
+  .resize-demo,
+  .compact-demo,
+  .index-demo,
+  .search-demo,
+  .sparse-demo,
+  .lsm-demo,
+  .tree-demo,
+  .range-demo,
+  .drive-demo { border-color: var(--border-strong, var(--border)) !important; }
+}
+
+
+/* Interaction spacing pass — keep every control visually distinct. */
+.db-widget .db-controls {
+  column-gap: .8rem !important;
+  row-gap: .7rem !important;
+}
+.db-widget .db-actions,
+.compact-actions,
+.lsm-controls > div,
+.tree-controls,
+.search-input,
+.sparse-input,
+.update-index .actions {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem !important;
+}
+.db-widget .db-actions {
+  margin-block: .35rem .7rem !important;
+}
+.db-widget .db-actions button,
+.compact-actions button,
+.lsm-controls > div button,
+.tree-controls button,
+.search-input button,
+.sparse-input button,
+.update-index .actions button {
+  flex: 0 0 auto;
+  min-height: 2.45rem;
+  padding-inline: .9rem !important;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.db-widget .db-controls input,
+.search-input input,
+.sparse-input input,
+.update-index .actions input {
+  min-height: 2.45rem;
+}
+.db-widget .db-bottom {
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: .55rem;
+}
+@media (max-width: 639px) {
+  .db-widget .db-controls {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .db-widget .db-actions {
+    grid-column: 1 !important;
+  }
+  .db-widget .db-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+
+/* Vertical separation: inputs/actions must not touch the record table. */
+.db-widget .db-controls {
+  margin-bottom: 1rem !important;
+}
+.db-widget .db-records {
+  margin-top: .15rem !important;
+}
+.db-widget .db-controls > label {
+  gap: .4rem !important;
+}
+.db-widget .db-controls input {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 639px) {
+  .db-widget .db-controls {
+    margin-bottom: .85rem !important;
+  }
+}
+
+
+/* Final alignment pass: inputs and action buttons share one baseline. */
+.db-widget .db-controls {
+  align-items: end !important;
+  column-gap: .8rem !important;
+  row-gap: .7rem !important;
+}
+.db-widget .db-controls > label {
+  display: grid !important;
+  grid-template-rows: 1rem 2.75rem;
+  align-content: end;
+  gap: .35rem !important;
+  min-width: 0;
+  line-height: 1.2;
+}
+.db-widget .db-controls > label > span {
+  display: block;
+  line-height: 1rem;
+}
+.db-widget .db-controls > label > input {
+  box-sizing: border-box !important;
+  height: 2.75rem !important;
+  min-height: 2.75rem !important;
+  width: 100%;
+  margin: 0 !important;
+}
+.db-widget .db-controls > .db-actions {
+  align-self: end !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: .65rem !important;
+  height: 2.75rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.db-widget .db-controls > .db-actions > button {
+  box-sizing: border-box !important;
+  height: 2.75rem !important;
+  min-height: 2.75rem !important;
+  margin: 0 !important;
+  padding: 0 .9rem !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2 !important;
+}
+@media (max-width: 639px) {
+  .db-widget .db-controls {
+    align-items: stretch !important;
+  }
+  .db-widget .db-controls > .db-actions {
+    height: auto !important;
+    align-items: center !important;
+  }
+  .db-widget .db-controls > .db-actions > button {
+    height: 2.65rem !important;
+    min-height: 2.65rem !important;
+  }
+}
+
+/* Motion: small feedback for buttons and value changes. */
+:is(.db-series,.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.drive-demo,.update-index,.script-demo) button {
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background-color .15s ease, color .15s ease, opacity .15s ease !important;
+}
+:is(.db-series,.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.drive-demo,.update-index,.script-demo) button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--fg) 10%, transparent);
+}
+:is(.db-series,.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.drive-demo,.update-index,.script-demo) button:not(:disabled):active {
+  transform: scale(.96);
+  box-shadow: none;
+  transition-duration: .06s !important;
+}
+/* Text-only buttons move but get no shadow box. */
+.db-widget .text-button:hover, .sequence button:hover { box-shadow: none !important; }
+
+/* Highlights fade between states instead of snapping. */
+.db-record, .sparse-rows > div, .search-map section div, .range-values span, .bytes span, .drive-grid button {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
+}
+.db-bump { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.db-series,.db-widget,.sequence,.resize-demo,.compact-demo,.index-demo,.search-demo,.sparse-demo,.lsm-demo,.tree-demo,.range-demo,.drive-demo,.update-index,.script-demo) * {
+    transition-duration: .01ms !important;
+  }
+  .resize-track > span { transition: none !important; }
+}

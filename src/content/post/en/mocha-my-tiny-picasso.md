@@ -3,7 +3,7 @@ id: 'mocha-my-tiny-picasso'
 title: 'Mocha: My Tiny Picasso'
 description: 'Lately I''ve been tinkering with AI models all the time. This time I got the urge to go and build an image generation model...'
 date: 2026-11-07
-tags: ['Python', 'AI']
+tags: ['Python', 'AI', 'programming']
 author: 'pixelatedboy' 
 toc: true
 ---

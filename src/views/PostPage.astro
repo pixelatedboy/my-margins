@@ -135,7 +135,7 @@ const navLinks = isRtl
     </header>
 
     <!-- Post Content and optional table of contents -->
-    <div class="post-layout" data-post-layout>
+    <div class="post-layout" data-post-layout data-direction={isRtl ? 'rtl' : 'ltr'}>
       {post.data.toc && <TableOfContents headings={headings} lang={lang} title={t.post.tocTitle} />}
       <div class="prose" data-post-content dir={isRtl ? 'rtl' : 'ltr'}>
         <Content />
@@ -177,15 +177,20 @@ const navLinks = isRtl
 
 <style>
   .post-layout {
-    /* Keep the sidebar on the physical right in both RTL and LTR posts. */
-    direction: rtl;
     display: flex;
     align-items: flex-start;
     gap: 2.5rem;
   }
 
+  .post-layout[data-direction='rtl'] {
+    flex-direction: row;
+  }
+
+  .post-layout[data-direction='ltr'] {
+    flex-direction: row-reverse;
+  }
+
   .post-layout > [data-post-content] {
-    /* The element's dir attribute controls writing direction per post language. */
     flex: 1 1 0;
     min-width: 0;
   }
@@ -195,6 +200,8 @@ const navLinks = isRtl
   }
 
   @media (max-width: 899px) {
-    .post-layout { display: block; }
+    .post-layout {
+      display: block;
+    }
   }
 </style>

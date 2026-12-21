@@ -1,0 +1,289 @@
+---
+id: "build-a-database-from-scratch"
+title: "If No Database Existed, How Would We Build One?"
+description: "From a simple file to an LSM Tree: let's reinvent a database, one step at a time!"
+date: 2026-12-21
+tags: ['programming']
+author: "pixelatedboy"
+toc: true
+image: '/build-a-database-from-scratch.png'
+---
+
+import FileDatabase from '../../../components/database/FileDatabase.svelte';
+import FileSequence from '../../../components/database/FileSequence.svelte';
+import FileResizing from '../../../components/database/FileResizing.svelte';
+import Compaction from '../../../components/database/Compaction.svelte';
+import BuildIndex from '../../../components/database/BuildIndex.svelte';
+import SearchIndex from '../../../components/database/SearchIndex.svelte';
+import UpdateIndex from '../../../components/database/UpdateIndex.svelte';
+import SparseIndex from '../../../components/database/SparseIndex.svelte';
+import RangeQuery from '../../../components/database/RangeQuery.svelte';
+import LSM from '../../../components/database/LSM.svelte';
+
+Imagine waking up one morning and discovering that databases simply don't exist anymore. No PostgreSQL, no MySQL, no Redis. Not even any documentation or tutorials to help you out.
+
+It's just you, a computer, and a programming language. And you've got an application that needs to remember some information.
+
+What's the first thing that comes to mind?
+
+Probably variables. But there's a tiny problem: as soon as your program shuts down, all that information disappears.
+
+So we need something that can keep our data around permanently (or at least for as long as we want!).
+
+What's the simplest solution?
+
+**A file!**
+
+## Step 1: Let's Put Everything in a File
+
+Let's start simple. For every piece of data, we'll have a **key** and a **value**, and we'll write them one after another into a file.
+
+To work with our data, we'll need four basic operations:
+
+- Create new records.
+- Read existing records.
+- Update records.
+- Delete records.
+
+Yep, the good old CRUD operations you've probably heard about a hundred times.
+
+Now it's your turn! Add a record, change its value, and then delete it.
+
+<FileDatabase client:visible lang="en" mutable={true} />
+
+Well, congratulations!
+
+You've just built your first database. It's pretty basic, sure, but it actually works.
+
+However, it's a little too early to celebrate. As soon as our dataset starts growing, the real headaches begin.
+
+## Problem #1: A File Isn't a Table!
+
+When you look at the data on your screen, everything seems nice and organized. Each record has its own row.
+
+But the disk doesn't know anything about that!
+
+From the disk's perspective, our file is just a long sequence of bytes. There's no built-in concept of tables, rows, or columns.
+
+So we need to define our own format to tell the computer where each record starts and where it ends.
+
+One of the simplest ways to do this is to store the length of each value before the value itself.
+
+<FileSequence client:visible lang="en" />
+
+Now imagine you want to update a value somewhere in the middle of the file, and the new value is longer than the old one.
+
+Here's the problem: we haven't reserved any extra space for it!
+
+<FileResizing client:visible lang="en" />
+
+To fit the new value, we'd have to move every piece of data that comes after it.
+
+That means we might end up rewriting several gigabytes just to change a few bytes!
+
+And there's another problem: what if the power goes out halfway through the operation? Our file might be left in an inconsistent state, and we could lose some of our data.
+
+Clearly, we need a better approach.
+
+## First Idea: Never Delete Anything!
+
+Wait a second...
+
+If modifying data in the middle of a file is such a pain, why bother modifying it at all?
+
+Instead of changing existing data, we can simply append every change to the **end of the file**.
+
+The idea is pretty straightforward:
+
+- When updating a key, we append its new value to the end of the file.
+- When deleting something, we append a special record saying that the key no longer exists. This record is called a **Tombstone**.
+- When reading a value, we scan the file backwards and look for the most recent valid version.
+
+And that's it! No more moving existing data around.
+
+Try writing the same key with two different values, then search for it.
+
+<FileDatabase client:visible lang="en" mutable={false} />
+
+This approach actually has a name: **Append-only Storage**.
+
+Writing data has become much simpler and faster. Even if the power goes out during a write, usually only the last record will be incomplete.
+
+Of course, we still need a way to detect incomplete records, perhaps using a checksum. We also need to consider mechanisms like `fsync` to make sure our data actually makes it to persistent storage.
+
+But this approach isn't perfect either.
+
+## A New Problem: Our File Keeps Growing!
+
+Imagine updating the same value a thousand times.
+
+We'd end up with a thousand versions of that value in our file, even though we only care about the latest one!
+
+So, every once in a while, we need to clean things up.
+
+To do that, we split our data into smaller pieces called **Segments**. Periodically, we go through them, discard outdated versions and deleted records, and keep only the latest version of each key.
+
+This process is called **Compaction**.
+
+<Compaction client:visible lang="en" />
+
+Now our files won't keep growing unnecessarily, and we can make much better use of disk space.
+
+## The Next Problem: Finding Data Is Too Slow!
+
+So far, we've managed to store and update our data. But there's still one important problem.
+
+To find a specific key, we might have to read the entire file from beginning to end.
+
+Imagine trying to find a word in a dictionary with thousands of pages, but without an index!
+
+That would get frustrating pretty quickly.
+
+So why don't we build something similar for our database?
+
+That's where the **Index** comes in.
+
+We'll create a table in memory that keeps track of where each key is stored in the file. The location of a record is called its **Offset**.
+
+<BuildIndex client:visible lang="en" />
+
+Now, instead of scanning the entire file, we can look up the key in our index and jump straight to the location of the data we need.
+
+<SearchIndex client:visible lang="en" />
+
+Much better, right?
+
+Well, this extra speed doesn't come for free.
+
+Every time we write new data, we also need to update the index. This means writes require a little more work, and we'll consume some additional memory too.
+
+<UpdateIndex client:visible lang="en" />
+
+Things look pretty good for now, but there's an important question:
+
+**What happens when we have billions of keys?**
+
+## What If the Index Doesn't Fit in Memory Anymore?
+
+As our dataset grows, so does our index.
+
+Eventually, we'll reach a point where keeping the entire index in RAM is no longer practical.
+
+Luckily, there's a neat trick we can use here.
+
+Imagine that all the data in our file is sorted by key. In that case, we don't need to store the location of every single key.
+
+We can store just a few reference points and search from the closest one until we reach our target.
+
+It's pretty much the same trick we use when navigating a dictionary!
+
+This approach is called a **Sparse Index**.
+
+For example, try finding the key `fir` in the demo. Notice how we don't need to store the locations of every key that comes before it.
+
+<SparseIndex client:visible lang="en" />
+
+But keeping our data sorted gives us another interesting benefit, not just a smaller index.
+
+We can now perform queries like:
+
+"Give me all the keys between 20 and 60."
+
+Since the data is sorted, we just need to find the first matching key and keep moving forward until we reach the end of the range.
+
+This is called a **Range Query**.
+
+<RangeQuery client:visible lang="en" />
+
+## A Little Contradiction: How Do We Keep Our Data Sorted?
+
+So far, we've said that all new data gets appended to the end of the file.
+
+But there's a problem: incoming keys don't necessarily arrive in sorted order!
+
+For example, we might receive the key `zebra` first and `apple` afterwards.
+
+So how can we maintain sorted files while still using an append-only writing strategy?
+
+The answer is simple: we sort the data in memory before writing it to disk.
+
+This brings us to two important concepts:
+
+1. **Memtable:** Every new write is first inserted into an in-memory sorted data structure. This is typically implemented using an ordered tree or another suitable structure.
+2. **SSTable:** Once the Memtable reaches a certain size, we write its contents to a new file on disk in sorted order. This file is called an SSTable (Sorted String Table).
+
+Every once in a while, we also merge multiple files together to remove outdated versions and keep our storage efficient.
+
+<LSM client:visible lang="en" />
+
+One thing to keep in mind about this demo: to keep things simple, it merges everything into a single SSTable. In a real implementation, every time a Memtable is flushed to disk, a new SSTable is created. Merging files happens later during Compaction.
+
+At this point, we're getting pretty close to a real storage engine!
+
+But there's still one important problem left.
+
+## What Happens to Our In-Memory Data If the Power Goes Out?
+
+Remember how we were writing new data into the Memtable first?
+
+Well, the Memtable lives in RAM, which means its contents disappear when the system shuts down.
+
+To solve this, we introduce another file called the **Write-Ahead Log (WAL)**.
+
+Every write operation is recorded in this log as well as being applied to the Memtable.
+
+This way, if the system crashes for any reason, we can replay the WAL and reconstruct the Memtable.
+
+And look at that! The simple idea we started with, appending data to the end of a file, has come to the rescue once again.
+
+## So, What Have We Actually Built?
+
+All these ideas and data structures together form what's known as an **LSM Tree (Log-Structured Merge-Tree)**.
+
+It's the foundation of many well-known storage systems, including:
+
+- LevelDB
+- RocksDB
+- Cassandra
+
+Of course, each of these systems has its own implementation details and optimizations, but they all build on the core ideas behind LSM Trees.
+
+## Wrapping Things Up
+
+Let's take a look at how far we've come:
+
+| The Problem | Our Solution |
+| --- | --- |
+| Data disappears when the program shuts down | Store data in a file |
+| Modifying data in the middle of a file is expensive | Append-only Storage |
+| The file keeps growing | Segments and Compaction |
+| Finding data is slow | Index |
+| The index no longer fits in memory | Sorting and Sparse Index |
+| Incoming data isn't sorted | Memtable and SSTable |
+| In-memory data disappears after a crash | Write-Ahead Log |
+
+Of course, this isn't the only way to build a database.
+
+Some databases, like PostgreSQL, take a different approach and use structures such as **B-Trees** and their variations, including B+Trees, to build indexes.
+
+And we haven't even talked about a bunch of other important topics:
+
+- Transactions
+- Concurrency Control
+- Query Languages
+- Replication across multiple servers
+- Crash Recovery
+
+Each of these topics could easily be an entire article on its own!
+
+Well, I think I've talked enough for now. This might actually be the longest post on this blog so far!
+
+But here's the interesting part: we didn't need to start with a complicated database architecture. We just started with a file and solved each problem as it appeared.
+
+That's what makes database engineering so fascinating.
+
+A database isn't magic. It's a collection of engineering decisions, data structures, and trade-offs that work together to make storing and retrieving information possible.
+
+So, if every database in the world suddenly disappeared tomorrow, at least you'd know where to begin:
+
+**With a simple file.**

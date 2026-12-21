@@ -22,7 +22,7 @@ toc: true
 
 مدل من اول با VAE نویز ورودی رو تبدیل به یه latent می‌کنه. در مرحله بعد با T5 پرامپت انکود می‌شه. حالا Diffusion توی نمایش عددی شروع می‌شه و بعد از این مرحله با VAE، latent به‌دست‌اومده رو به تصویر تبدیل می‌کنیم و تصویر حاصل رو به یه مدل Super Resolution می‌دیم و تصویر رو به ابعاد بزرگ‌تر می‌بریم.
 
-![Mocha Architecture](/mocha-architecture.png)
+![Mocha Architecture](../../../assets/images/mocha-architecture.png)
 
 ---
 

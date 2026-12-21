@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostLicense from '../components/PostLicense.astro';
@@ -73,7 +74,7 @@ const navLinks = isRtl
   title={`${post.data.title} - ${t.post.titleSuffix}`}
   description={post.data.description}
   alternate={hasTranslation ? `${slug}/` : null}
-  image={postImage(post.data.image, post.body)}
+  image={postImage(post.data.image, post.body, post.filePath)}
   article={{ published: post.data.date, author: post.data.author, tags: post.data.tags }}
 >
   <article>
@@ -127,9 +128,13 @@ const navLinks = isRtl
       </div>
       {post.data.image && (
         <div class="mt-6 overflow-hidden rounded-base">
-          <img
+          <Image
             src={post.data.image}
             alt={post.data.title}
+            widths={[480, 768, 1080, 1536]}
+            sizes="(min-width: 768px) 48rem, 100vw"
+            loading="eager"
+            fetchpriority="high"
             class="w-full object-cover"
             style="max-height: 24rem"
           />

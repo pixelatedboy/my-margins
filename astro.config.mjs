@@ -15,6 +15,8 @@ export default defineConfig({
   site: 'https://pixelatedboy.is-a.dev',
   // base: '/my-margins',
   trailingSlash: 'always',
+  // Gives Markdown images (and <Image />) a responsive srcset.
+  image: { layout: 'constrained' },
   // Persian is the default language and lives at the site root; English lives under /en/.
   i18n: {
     defaultLocale: 'fa',

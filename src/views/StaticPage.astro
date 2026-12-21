@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { otherLang, type Lang } from '../i18n/config';
@@ -45,9 +46,13 @@ const hasTranslation = (await getPageSlugs(otherLang(lang))).has(slug);
       </div>
       {page.data.image && (
         <div class="mt-6 overflow-hidden rounded-base">
-          <img
+          <Image
             src={page.data.image}
             alt={page.data.title}
+            widths={[480, 768, 1080, 1536]}
+            sizes="(min-width: 768px) 48rem, 100vw"
+            loading="eager"
+            fetchpriority="high"
             class="w-full object-cover"
             style="max-height: 24rem"
           />

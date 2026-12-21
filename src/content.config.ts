@@ -14,13 +14,13 @@ const blog = defineCollection({
     base: './src/content/post',
     generateId: stripExtension,
   }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     id: z.string().optional(),
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).optional(),
-    image: z.string().optional(),
+    image: image().optional(),
     author: z.string().optional(),
     toc: z.boolean().default(false),
   }),
@@ -32,9 +32,9 @@ const page = defineCollection({
     base: './src/content/page',
     generateId: stripExtension,
   }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
-    image: z.string().optional(),
+    image: image().optional(),
     author: z.string().optional(),
     description: z.string().optional(),
   }),

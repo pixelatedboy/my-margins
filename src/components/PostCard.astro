@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { Lang } from '../i18n/config';
 import { formatDate, localePath, pluralize, useTranslations, format } from '../i18n/utils';
 
@@ -10,7 +11,7 @@ interface Props {
   slug: string;
   body: string;
   tags?: string[];
-  image?: string;
+  image?: ImageMetadata;
 }
 
 const {
@@ -198,9 +199,11 @@ const forwardArrow = isRtl
 
         <div class="post-card-thumb relative aspect-video overflow-hidden rounded-xs bg-muted">
 
-          <img
+          <Image
             src={image}
             alt={title}
+            widths={[224, 448, 672, 896]}
+            sizes="(min-width: 768px) 14rem, 100vw"
             class="h-full w-full object-cover"
             loading="lazy"
           />

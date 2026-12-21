@@ -22,7 +22,7 @@ I used the classic version, which is the plain old UNet, together with **Cross A
 
 Here's how my model works: first, a VAE turns the input noise into a latent. Next, the prompt is encoded with T5. Then Diffusion runs in that numerical representation, and after this step we use the VAE to turn the resulting latent into an image, and feed that image to a Super Resolution model to scale it up to larger dimensions.
 
-![Mocha Architecture](/mocha-architecture.png)
+![Mocha Architecture](../../../assets/images/mocha-architecture.png)
 
 ---
 

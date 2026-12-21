@@ -1,11 +1,12 @@
 ---
+import { getImage } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import '../styles/global.css';
 import Search from '../components/Search.astro';
 import ThemePlayground from '../components/theme/ThemePlayground.svelte';
 import { langMeta, locales, otherLang, type Lang } from '../i18n/config';
 import { localePath, splitPath, useTranslations } from '../i18n/utils';
-import { DEFAULT_OG_IMAGE, pngSize } from '../i18n/seo';
+import { DEFAULT_OG_IMAGE } from '../i18n/seo';
 
 interface Props {
   title: string;
@@ -23,8 +24,8 @@ interface Props {
    * but a related page exists, e.g. the category list for a single category.
    */
   switchTo?: string;
-  /** Social preview image: a path inside public/ or a full URL. */
-  image?: string;
+  /** Social preview image: an imported asset, a path inside public/ or a full URL. */
+  image?: ImageMetadata | string;
   /** Present on blog posts only; switches Open Graph to `article`. */
   article?: { published: Date; author?: string; tags?: string[] };
   /** Keep the page out of search results (404). */
@@ -53,8 +54,25 @@ const absoluteUrl = (target: Lang, path: string) =>
 // Canonical URL, Open Graph and Twitter cards. Crawlers need absolute URLs.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageSrc = image ?? DEFAULT_OG_IMAGE;
-const imageUrl = new URL(imageSrc.startsWith('/') ? withBase(imageSrc) : imageSrc, Astro.site).href;
-const imageSize = pngSize(imageSrc);
+// Imported assets become a JPEG of at most 1200px; social crawlers don't all read WebP.
+const socialImage = typeof imageSrc === 'string'
+  ? undefined
+  : await getImage({
+      src: imageSrc,
+      width: Math.min(imageSrc.width, 1200),
+      format: 'jpg',
+      background: '#ffffff',
+      layout: 'none',
+    });
+// getImage() results already include the base path.
+const imagePath = typeof imageSrc === 'string'
+  ? (imageSrc.startsWith('/') ? withBase(imageSrc) : imageSrc)
+  : socialImage!.src;
+const imageUrl = new URL(imagePath, Astro.site).href;
+const imageSize = socialImage && {
+  width: socialImage.attributes.width,
+  height: socialImage.attributes.height,
+};
 // The small square card suits the avatar fallback; real post pictures get the wide one.
 const twitterCard = image ? 'summary_large_image' : 'summary';
 const ogLocale = (code: Lang) => langMeta[code].intl.replace('-', '_');

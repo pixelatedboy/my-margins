@@ -9,7 +9,6 @@
   font-display: swap;
 }
 
-/* ===== Custom Theme Variables (inspired by Astro Narrow) ===== */
 :root {
   --color-scheme: plain;
   --seed-recipe-h: 260;
@@ -154,14 +153,14 @@ html[lang='en'] body {
 .glass {
   backdrop-filter: blur(var(--glass));
   -webkit-backdrop-filter: blur(var(--glass));
-  background-color: color-mix(in srgb, var(--canvas) 70%, transparent);
+  backdrop-filter: blur(var(--glass));
 }
 
 /* ===== Navigation ===== */
 .nav-shell {
   border-color: var(--border);
-  backdrop-filter: blur(var(--glass));
   -webkit-backdrop-filter: blur(var(--glass));
+  backdrop-filter: blur(var(--glass));
   background-color: color-mix(in srgb, var(--canvas) 85%, transparent);
 }
 
@@ -383,8 +382,8 @@ html[lang='en'] body {
 /* ===== Dock (bottom bar) ===== */
 .dock-shell {
   border-color: var(--border);
-  backdrop-filter: blur(var(--glass));
   -webkit-backdrop-filter: blur(var(--glass));
+  backdrop-filter: blur(var(--glass));
   background-color: color-mix(in srgb, var(--canvas) 90%, transparent);
 }
 

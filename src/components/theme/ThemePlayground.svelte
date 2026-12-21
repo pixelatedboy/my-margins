@@ -234,8 +234,8 @@
     color: var(--fg);
     border-color: var(--border);
     background: color-mix(in srgb, var(--canvas) 94%, transparent);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(var(--glass));
+    backdrop-filter: blur(var(--glass));
     animation: panel-in 160ms ease-out;
   }
 

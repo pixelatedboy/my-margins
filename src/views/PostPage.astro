@@ -8,6 +8,7 @@ import TableOfContents from '../components/TableOfContents.astro';
 import { otherLang, type Lang } from '../i18n/config';
 import { entrySlug, getPostSlugs, getPosts, type Post } from '../i18n/content';
 import { formatDate, localePath, pluralize, useTranslations } from '../i18n/utils';
+import { postImage } from '../i18n/seo';
 
 interface Props {
   lang: Lang;
@@ -72,6 +73,8 @@ const navLinks = isRtl
   title={`${post.data.title} - ${t.post.titleSuffix}`}
   description={post.data.description}
   alternate={hasTranslation ? `${slug}/` : null}
+  image={postImage(post.data.image, post.body)}
+  article={{ published: post.data.date, author: post.data.author, tags: post.data.tags }}
 >
   <article>
     <!-- Post Header -->
@@ -176,34 +179,36 @@ const navLinks = isRtl
 
 
 <style>
-.post-layout {
-  display: flex;
-  align-items: flex-start;
-  gap: 2.5rem;
-}
-
 .post-layout[data-direction='rtl'] {
   direction: rtl;
-  flex-direction: row;
 }
 
 .post-layout[data-direction='ltr'] {
   direction: ltr;
-  flex-direction: row;
 }
 
-.post-layout > [data-post-content] {
-  flex: 1 1 0;
-  min-width: 0;
-}
+/*
+ * Wide screens: the TOC hangs in the page margin, so the article (and its
+ * interactive demos) keeps the same width as a post without a TOC.
+ * Narrower screens have no room for that; the TOC sits inside the article.
+ */
+@media (min-width: 1280px) {
+  .post-layout:has(> [data-post-toc]) {
+    --toc-width: min(13rem, calc((100vw - var(--layout-content-width)) / 2 - 1.5rem));
+    --toc-gap: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--toc-gap);
+    margin-inline-start: calc(-1 * (var(--toc-width) + var(--toc-gap)));
+  }
 
-.post-layout > [data-post-toc] {
-  flex: 0 0 14rem;
-}
+  .post-layout > [data-post-content] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 
-@media (max-width: 899px) {
-  .post-layout {
-    display: block;
+  .post-layout > :global([data-post-toc]) {
+    flex: 0 0 var(--toc-width);
   }
 }
 </style>

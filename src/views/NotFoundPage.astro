@@ -13,7 +13,7 @@ const enRoot = localePath('en');
 ---
 
 <!-- No counterpart page exists for a 404, so the language switcher goes to the other home page. -->
-<BaseLayout lang={lang} title={t.notFound.title} alternate={null}>
+<BaseLayout lang={lang} title={t.notFound.title} alternate={null} noindex>
   {lang === 'fa' && (
     // Static hosts (e.g. GitHub Pages) only serve the root 404.html for every
     // missing URL, so send broken /en/... links to the English 404 page.

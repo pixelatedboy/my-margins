@@ -23,6 +23,7 @@ const hasTranslation = (await getPageSlugs(otherLang(lang))).has(slug);
   lang={lang}
   title={`${page.data.title} - ${t.site.name}`}
   description={page.data.description}
+  image={page.data.image}
   alternate={hasTranslation ? `page/${slug}/` : null}
 >
   <article>

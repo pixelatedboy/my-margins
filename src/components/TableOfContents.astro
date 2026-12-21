@@ -17,17 +17,19 @@ const label = title;
 ---
 
 {items.length > 1 && (
-  <aside class="post-toc" data-post-toc dir={lang} aria-label={label}>
-    <p class="post-toc__title">{label}</p>
-    <nav>
-      <ol>
-        {items.map((heading) => (
-          <li class:list={{ 'post-toc__item': true, 'post-toc__item--nested': heading.depth === 3 }}>
-            <a href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</a>
-          </li>
-        ))}
-      </ol>
-    </nav>
+  <aside class="post-toc" data-post-toc aria-label={label}>
+    <details open>
+      <summary class="post-toc__title">{label}</summary>
+      <nav>
+        <ol>
+          {items.map((heading) => (
+            <li class:list={{ 'post-toc__item': true, 'post-toc__item--nested': heading.depth === 3 }}>
+              <a href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
   </aside>
 )}
 
@@ -39,70 +41,94 @@ const label = title;
     align-self: start;
     position: sticky;
     top: 6rem;
-    max-height: calc(100vh - 8rem);
+    max-height: calc(100vh - 11rem);
     overflow-y: auto;
-    padding: 1.15rem 1rem 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-base);
-    background: var(--muted);
     color: var(--fg-muted);
-    font-size: var(--text-step--1);
+    font-size: 0.8rem;
     scrollbar-width: thin;
   }
 
+  /* Vazirmatn reads smaller than Inter at the same size. */
+  :global(html[lang='fa']) .post-toc { font-size: 0.85rem; }
+
   .post-toc__title {
-    margin: 0 0 0.9rem;
+    margin: 0;
     color: var(--fg);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
+    list-style: none;
   }
 
+  .post-toc__title::-webkit-details-marker { display: none; }
+
   .post-toc ol {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
+    margin: 0.5rem 0 0;
     padding: 0;
     list-style: none;
+    border-inline-start: 1px solid var(--border);
   }
 
   .post-toc li { margin: 0; }
 
-  .post-toc__item--nested {
-    padding-inline-start: 0.85rem;
-    font-size: 0.92em;
-  }
+  .post-toc__item--nested a { padding-inline-start: 1.4rem; }
 
   .post-toc a {
     display: block;
-    padding: 0.38rem 0.6rem;
-    border-radius: calc(var(--radius-base) * 0.65);
+    margin-inline-start: -1px;
+    padding: 0.2rem 0.65rem;
     border-inline-start: 2px solid transparent;
-    color: inherit;
+    color: var(--fg-muted);
     text-decoration: none;
-    line-height: 1.65;
-    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+    line-height: 1.55;
+    transition: color 160ms ease, border-color 160ms ease;
   }
 
-  .post-toc a:hover {
-    color: var(--fg);
-    background: var(--hover);
-  }
+  .post-toc a:hover { color: var(--fg); }
 
   .post-toc a[aria-current="location"] {
     color: var(--accent-text);
-    background: var(--accent-muted);
     border-inline-start-color: var(--accent);
-    font-weight: 650;
   }
 
-  @media (max-width: 899px) {
+  /* Desktop: always open, the title is a plain heading. */
+  @media (min-width: 1280px) {
+    .post-toc__title { pointer-events: none; }
+  }
+
+  /* No free margin: a single collapsed row that opens on tap. */
+  @media (max-width: 1279.98px) {
     .post-toc {
       position: static;
       max-height: none;
       overflow: visible;
-      margin-block: 1.75rem 2rem;
-      padding: 1rem;
+      margin-block: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-base);
+      background: var(--muted);
+      font-size: 0.85rem;
     }
+
+    .post-toc__title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.8rem;
+      cursor: pointer;
+    }
+
+    .post-toc__title::after {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      border: solid var(--fg-muted);
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .post-toc details[open] .post-toc__title::after { transform: rotate(225deg); }
+
+    .post-toc ol { margin: 0 0.8rem 0.65rem; }
+    .post-toc a { padding-block: 0.35rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -111,69 +137,88 @@ const label = title;
 </style>
 
 <script>
-  const desktopQuery = window.matchMedia('(min-width: 900px)');
-  const toc = document.querySelector<HTMLElement>('[data-post-toc]');
-  const layout = document.querySelector<HTMLElement>('[data-post-layout]');
-  const content = document.querySelector<HTMLElement>('[data-post-content]');
+  const desktopQuery = window.matchMedia('(min-width: 1280px)');
+  let observer: IntersectionObserver | undefined;
+  let listeners: AbortController | undefined;
 
-  function placeToc() {
-    if (!toc || !layout || !content) return;
+  // Module scripts run only once with <ClientRouter />, so set up on every navigation.
+  function initToc() {
+    observer?.disconnect();
+    listeners?.abort();
+    listeners = new AbortController();
+    const { signal } = listeners;
 
-    if (desktopQuery.matches) {
-      // Restore the TOC as a sibling of the article body on desktop.
-      layout.insertBefore(toc, content);
-      toc.classList.remove('post-toc--inline');
-      return;
-    }
+    const toc = document.querySelector<HTMLElement>('[data-post-toc]');
+    const layout = document.querySelector<HTMLElement>('[data-post-layout]');
+    const content = document.querySelector<HTMLElement>('[data-post-content]');
 
-    // On small screens, keep the introduction readable and place the TOC
-    // immediately before the first section heading.
-    const firstSection = content.querySelector('h2');
-    if (firstSection) content.insertBefore(toc, firstSection);
-    else content.append(toc);
-    toc.classList.add('post-toc--inline');
-  }
+    function placeToc() {
+      if (!toc || !layout || !content) return;
 
-  placeToc();
-  desktopQuery.addEventListener('change', placeToc);
+      // Open in the margin, collapsed inside the article.
+      const details = toc.querySelector('details');
+      const summary = toc.querySelector('summary');
+      if (details) details.open = desktopQuery.matches;
+      if (summary) summary.tabIndex = desktopQuery.matches ? -1 : 0;
 
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-  const headings = links
-    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
-    .filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
-
-  if ('IntersectionObserver' in window && headings.length) {
-    let activeId = '';
-    const observer = new IntersectionObserver((entries) => {
-      const candidates = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-      if (candidates.length) activeId = candidates[0].target.id;
-      else {
-        // When scrolling down past a heading, the last heading above the
-        // activation line remains active until the next one takes over.
-        const passed = headings.filter((heading) => heading.getBoundingClientRect().top < window.innerHeight * 0.2);
-        if (passed.length) activeId = passed[passed.length - 1].id;
+      if (desktopQuery.matches) {
+        // Restore the TOC as a sibling of the article body on desktop.
+        layout.insertBefore(toc, content);
+        toc.classList.remove('post-toc--inline');
+        return;
       }
 
-      links.forEach((link) => {
-        if (link.dataset.tocLink === activeId) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
-    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+      // Without a margin to use, keep the introduction readable and place the TOC
+      // immediately before the first section heading.
+      const firstSection = content.querySelector('h2');
+      if (firstSection) content.insertBefore(toc, firstSection);
+      else content.append(toc);
+      toc.classList.add('post-toc--inline');
+    }
 
-    headings.forEach((heading) => observer.observe(heading));
-    links.forEach((link) => {
-      link.addEventListener('click', () => {
-        activeId = link.dataset.tocLink ?? '';
-        links.forEach((item) => item.dataset.tocLink === activeId
-          ? item.setAttribute('aria-current', 'location')
-          : item.removeAttribute('aria-current'));
+    placeToc();
+    desktopQuery.addEventListener('change', placeToc, { signal });
+
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const headings = links
+      .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+      .filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
+
+    if ('IntersectionObserver' in window && headings.length) {
+      let activeId = '';
+      observer = new IntersectionObserver((entries) => {
+        const candidates = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+        if (candidates.length) activeId = candidates[0].target.id;
+        else {
+          // When scrolling down past a heading, the last heading above the
+          // activation line remains active until the next one takes over.
+          const passed = headings.filter((heading) => heading.getBoundingClientRect().top < window.innerHeight * 0.2);
+          if (passed.length) activeId = passed[passed.length - 1].id;
+        }
+
+        links.forEach((link) => {
+          if (link.dataset.tocLink === activeId) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+
+      headings.forEach((heading) => observer?.observe(heading));
+      links.forEach((link) => {
+        link.addEventListener('click', () => {
+          activeId = link.dataset.tocLink ?? '';
+          links.forEach((item) => item.dataset.tocLink === activeId
+            ? item.setAttribute('aria-current', 'location')
+            : item.removeAttribute('aria-current'));
+        });
       });
-    });
+    }
   }
+
+  document.addEventListener('astro:page-load', initToc);
 </script>

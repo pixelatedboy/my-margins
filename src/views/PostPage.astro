@@ -176,32 +176,34 @@ const navLinks = isRtl
 
 
 <style>
+.post-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.5rem;
+}
+
+.post-layout[data-direction='rtl'] {
+  direction: rtl;
+  flex-direction: row;
+}
+
+.post-layout[data-direction='ltr'] {
+  direction: ltr;
+  flex-direction: row;
+}
+
+.post-layout > [data-post-content] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.post-layout > [data-post-toc] {
+  flex: 0 0 14rem;
+}
+
+@media (max-width: 899px) {
   .post-layout {
-    display: flex;
-    align-items: flex-start;
-    gap: 2.5rem;
+    display: block;
   }
-
-  .post-layout[data-direction='rtl'] {
-    flex-direction: row;
-  }
-
-  .post-layout[data-direction='ltr'] {
-    flex-direction: row-reverse;
-  }
-
-  .post-layout > [data-post-content] {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .post-layout > [data-post-toc] {
-    flex: 0 0 14rem;
-  }
-
-  @media (max-width: 899px) {
-    .post-layout {
-      display: block;
-    }
-  }
+}
 </style>

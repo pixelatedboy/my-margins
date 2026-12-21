@@ -34,7 +34,7 @@ What's the simplest solution?
 
 **A file!**
 
-## Step 1: Let's Put Everything in a File
+## Let's Put Everything in a File
 
 Let's start simple. For every piece of data, we'll have a **key** and a **value**, and we'll write them one after another into a file.
 
@@ -57,7 +57,7 @@ You've just built your first database. It's pretty basic, sure, but it actually 
 
 However, it's a little too early to celebrate. As soon as our dataset starts growing, the real headaches begin.
 
-## Problem #1: A File Isn't a Table!
+## A File Isn't a Table!
 
 When you look at the data on your screen, everything seems nice and organized. Each record has its own row.
 
@@ -85,7 +85,7 @@ And there's another problem: what if the power goes out halfway through the oper
 
 Clearly, we need a better approach.
 
-## First Idea: Never Delete Anything!
+## Never Delete Anything!
 
 Wait a second...
 
@@ -113,7 +113,7 @@ Of course, we still need a way to detect incomplete records, perhaps using a che
 
 But this approach isn't perfect either.
 
-## A New Problem: Our File Keeps Growing!
+## Our File Keeps Growing!
 
 Imagine updating the same value a thousand times.
 
@@ -129,7 +129,7 @@ This process is called **Compaction**.
 
 Now our files won't keep growing unnecessarily, and we can make much better use of disk space.
 
-## The Next Problem: Finding Data Is Too Slow!
+## Finding Data Is Too Slow!
 
 So far, we've managed to store and update our data. But there's still one important problem.
 
@@ -163,7 +163,7 @@ Things look pretty good for now, but there's an important question:
 
 **What happens when we have billions of keys?**
 
-## What If the Index Doesn't Fit in Memory Anymore?
+## What If the Index Outgrows Memory?
 
 As our dataset grows, so does our index.
 
@@ -195,7 +195,7 @@ This is called a **Range Query**.
 
 <RangeQuery client:visible lang="en" />
 
-## A Little Contradiction: How Do We Keep Our Data Sorted?
+## How Do We Keep Our Data Sorted?
 
 So far, we've said that all new data gets appended to the end of the file.
 
@@ -222,7 +222,7 @@ At this point, we're getting pretty close to a real storage engine!
 
 But there's still one important problem left.
 
-## What Happens to Our In-Memory Data If the Power Goes Out?
+## What Happens to Data When Power Goes Out?
 
 Remember how we were writing new data into the Memtable first?
 

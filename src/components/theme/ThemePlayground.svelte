@@ -126,7 +126,7 @@
   <button
     type="button"
     class:active={isOpen}
-    class="dock-control grid h-10 w-10 place-items-center rounded-base"
+    class="cursor-pointer dock-control grid h-10 w-10 place-items-center rounded-base"
     aria-label={t.toggleAria}
     aria-expanded={isOpen}
     aria-controls="theme-playground-panel"

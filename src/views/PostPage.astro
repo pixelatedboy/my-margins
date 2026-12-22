@@ -145,7 +145,7 @@ const navLinks = isRtl
     <!-- Post Content and optional table of contents -->
     <div class="post-layout" data-post-layout data-direction={isRtl ? 'rtl' : 'ltr'}>
       {post.data.toc && <TableOfContents headings={headings} lang={lang} title={t.post.tocTitle} />}
-      <div class="prose" data-post-content dir={isRtl ? 'rtl' : 'ltr'}>
+      <div class="prose" data-post-content data-pagefind-body dir={isRtl ? 'rtl' : 'ltr'}>
         <Content />
       </div>
     </div>

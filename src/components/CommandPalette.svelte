@@ -9,7 +9,28 @@
   export let postsHref = '/posts/';
   export let aboutHref = '/about/';
 
+  export let categoriesHref = '/categories/';
+  export let rssHref = '/rss.xml';
+  export let searchHref = '/search/';
+  export let switchHref = '/en/';
+  export let email = '';
+  export let githubHref = '';
+
   export let labels = {
+    colors: 'Change theme colors',
+    categories: 'Categories',
+    rss: 'RSS feed',
+    language: 'فارسی',
+    copyEmail: 'Copy email',
+    sendEmail: 'Send an email',
+    copyLink: 'Copy page link',
+    github: 'GitHub',
+    copied: 'Copied',
+    copyFailed: 'Could not copy. Copy it manually:',
+    results: 'Posts',
+    allResults: 'See all results',
+    searching: 'Searching...',
+    searchError: 'Post search is unavailable',
     title: 'Command Palette',
     placeholder: 'Search commands...',
     navigation: 'Navigation',
@@ -33,6 +54,31 @@
     keywords: string;
     icon: string;
     run: () => void;
+    keepOpen?: boolean;
+  };
+
+  type Item = Omit<Command, 'category' | 'keywords'> & {
+    category: Command['category'] | 'results';
+    keywords?: string;
+    excerpt?: string;
+  };
+
+  const icons: Record<string, string> = {
+    home: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+    archive: 'M3 3h18v5H3zM5 8v12h14V8m-9 4h4',
+    'file-text': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h8',
+    user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M5 21v-2a7 7 0 0 1 14 0v2',
+    moon: 'M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z',
+    'arrow-up': 'm5 12 7-7 7 7M12 19V5',
+    tag: 'M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01',
+    rss: 'M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16M5 19h.01',
+    globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18',
+    copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    mail: 'M3 5h18v14H3zm0 1 9 7 9-7',
+    link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 7a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',
+    github: 'm8 7-5 5 5 5m8-10 5 5-5 5',
+    palette: 'M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5zM7.5 10h.01M11 7h.01M15.5 8.5h.01',
+    search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14m9 16-4-4',
   };
 
   let isOpen = false;
@@ -74,6 +120,14 @@
       run: () => navigate(aboutHref),
     },
     {
+      id: 'categories',
+      label: labels.categories,
+      category: 'navigation',
+      keywords: 'categories tags دسته‌بندی برچسب',
+      icon: 'tag',
+      run: () => navigate(categoriesHref),
+    },
+    {
       id: 'theme',
       label: labels.theme,
       category: 'actions',
@@ -81,6 +135,18 @@
       icon: 'moon',
       run: () => {
         document.getElementById('dock-theme-toggle')?.click();
+      },
+    },
+    {
+      id: 'colors',
+      label: labels.colors,
+      category: 'actions',
+      keywords: 'theme color accent change تغییر تم رنگ پوسته',
+      icon: 'palette',
+      run: () => {
+        document
+          .querySelector<HTMLButtonElement>('[aria-controls="theme-playground-panel"][aria-expanded="false"]')
+          ?.click();
       },
     },
     {
@@ -93,25 +159,163 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     },
+    {
+      id: 'language',
+      label: labels.language,
+      category: 'actions',
+      keywords: 'language english persian farsi زبان فارسی انگلیسی',
+      icon: 'globe',
+      run: () => navigate(switchHref),
+    },
+    {
+      id: 'copy-email',
+      label: copiedId === 'copy-email' ? labels.copied : labels.copyEmail,
+      category: 'actions',
+      keywords: 'copy email contact کپی ایمیل تماس',
+      icon: 'copy',
+      run: () => copy('copy-email', email),
+      keepOpen: true,
+    },
+    {
+      id: 'send-email',
+      label: labels.sendEmail,
+      category: 'actions',
+      keywords: 'send email mail contact ارسال ایمیل تماس',
+      icon: 'mail',
+      run: () => navigate(`mailto:${email}`),
+    },
+    {
+      id: 'copy-link',
+      label: copiedId === 'copy-link' ? labels.copied : labels.copyLink,
+      category: 'actions',
+      keywords: 'copy link url share کپی لینک نشانی اشتراک',
+      icon: 'link',
+      run: () => copy('copy-link', window.location.href),
+      keepOpen: true,
+    },
+    {
+      id: 'github',
+      label: labels.github,
+      category: 'actions',
+      keywords: 'github code source گیت‌هاب کد',
+      icon: 'github',
+      run: () => window.open(githubHref, '_blank', 'noopener,noreferrer'),
+    },
+    {
+      id: 'rss',
+      label: labels.rss,
+      category: 'actions',
+      keywords: 'rss feed subscribe خوراک اشتراک',
+      icon: 'rss',
+      run: () => navigate(rssHref),
+    },
   ] satisfies Command[];
 
-  $: normalizedQuery = query.trim().toLocaleLowerCase();
-
-  $: filteredCommands = commands.filter((command) => {
-    if (!normalizedQuery) return true;
-
-    return `${command.label} ${command.keywords}`
+  // Treat Arabic/Persian letter variants and half-spaces as equal.
+  const normalize = (value: string) =>
+    value
       .toLocaleLowerCase()
-      .includes(normalizedQuery);
-  });
+      .replace(/ي/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/\u200c/g, ' ')
+      .trim();
 
-  $: navigationCommands = filteredCommands.filter(
-    (command) => command.category === 'navigation'
+  $: normalizedQuery = normalize(query);
+
+  $: filteredCommands = commands.filter((command) =>
+    normalize(`${command.label} ${command.keywords}`).includes(normalizedQuery)
   );
 
-  $: actionCommands = filteredCommands.filter(
-    (command) => command.category === 'actions'
-  );
+  let posts: Item[] = [];
+  let status: 'idle' | 'loading' | 'done' | 'error' = 'idle';
+  let searchRun = 0;
+  let searchTimer: number;
+
+  $: searchPosts(query.trim());
+
+  function searchPosts(term: string) {
+    const run = ++searchRun;
+    clearTimeout(searchTimer);
+    posts = [];
+
+    if (term.length < 2) {
+      status = 'idle';
+      return;
+    }
+
+    status = 'loading';
+    searchTimer = window.setTimeout(async () => {
+      try {
+        // Built by Pagefind at `astro build`; loaded only when first needed.
+        const pagefind = await import(
+          /* @vite-ignore */ new URL(`${import.meta.env.BASE_URL}pagefind/pagefind.js`, window.location.origin).href
+        );
+        const { results } = await pagefind.search(term);
+        const data = await Promise.all(results.slice(0, 5).map((r: any) => r.data()));
+        if (run !== searchRun) return;
+
+        posts = data.map((post: any) => ({
+          id: post.url,
+          label: post.meta?.title ?? post.url,
+          excerpt: post.excerpt,
+          category: 'results',
+          icon: 'file-text',
+          run: () => navigate(post.url),
+        }));
+        status = 'done';
+      } catch {
+        if (run === searchRun) status = 'error';
+      }
+    }, 180);
+  }
+
+  $: allResults = posts.length
+    ? [{
+        id: 'all-results',
+        label: labels.allResults,
+        category: 'results' as const,
+        icon: 'search',
+        run: () => navigate(`${searchHref}?q=${encodeURIComponent(query.trim())}`),
+      }]
+    : [];
+
+  $: items = [...filteredCommands, ...posts, ...allResults] as Item[];
+
+  $: groups = (['navigation', 'actions', 'results'] as const)
+    .map((id) => ({
+      id,
+      title: labels[id],
+      items: items.filter((item) => item.category === id),
+    }))
+    .filter((group) => group.items.length);
+
+  let copiedId = '';
+  let failedText = '';
+  let closeTimer: number;
+
+  async function copy(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copiedId = id;
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(closePalette, 900);
+    } catch {
+      failedText = text;
+    }
+  }
+
+  function resetFeedback() {
+    window.clearTimeout(closeTimer);
+    copiedId = '';
+    failedText = '';
+  }
+
+  async function move(step: number) {
+    if (!items.length) return;
+    activeIndex = (activeIndex + step + items.length) % items.length;
+    await tick();
+    document.getElementById(`cp-item-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+  }
 
   function navigate(href: string) {
     window.location.assign(href);
@@ -123,26 +327,29 @@
     isOpen = true;
     query = '';
     activeIndex = 0;
+    resetFeedback();
 
     await tick();
     inputElement?.focus();
   }
 
   function closePalette() {
+    resetFeedback();
     isOpen = false;
     query = '';
     activeIndex = 0;
   }
 
-  function runCommand(command: Command) {
-    closePalette();
+  function runCommand(command: Item) {
+    if (!command.keepOpen) closePalette();
     command.run();
   }
 
   function handleKeydown(event: KeyboardEvent) {
     const shortcut =
       (event.ctrlKey || event.metaKey) &&
-      event.key.toLowerCase() === 'k';
+      // event.code keeps the shortcut working on a Persian keyboard layout.
+      (event.key.toLowerCase() === 'k' || event.code === 'KeyK');
 
     if (shortcut) {
       event.preventDefault();
@@ -164,41 +371,25 @@
       return;
     }
 
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-
-      if (filteredCommands.length) {
-        activeIndex =
-          (activeIndex + 1) % filteredCommands.length;
-      }
-
+      move(event.key === 'ArrowDown' ? 1 : -1);
       return;
     }
 
-    if (event.key === 'ArrowUp') {
+    if (event.key === 'Enter' && !event.isComposing && items[activeIndex]) {
       event.preventDefault();
-
-      if (filteredCommands.length) {
-        activeIndex =
-          (activeIndex - 1 + filteredCommands.length) %
-          filteredCommands.length;
-      }
-
-      return;
-    }
-
-    if (event.key === 'Enter' && filteredCommands.length) {
-      event.preventDefault();
-      runCommand(filteredCommands[activeIndex]);
+      runCommand(items[activeIndex]);
     }
   }
 
-  $: if (activeIndex >= filteredCommands.length) {
-    activeIndex = Math.max(0, filteredCommands.length - 1);
+  $: if (activeIndex >= items.length) {
+    activeIndex = Math.max(0, items.length - 1);
   }
 
   function handleInput() {
     activeIndex = 0;
+    resetFeedback();
   }
 
   onMount(() => {
@@ -260,96 +451,51 @@
       </div>
 
       <div class="max-h-[min(60vh,420px)] overflow-y-auto p-2">
-        {#if filteredCommands.length === 0}
-          <div class="px-3 py-10 text-center text-sm text-fg-muted">
-            {labels.noResults}
-          </div>
-        {:else}
-          {#if navigationCommands.length > 0}
-            <p class="px-3 pb-2 pt-2 text-[11px] font-semibold tracking-wider text-fg-muted">
-              {labels.navigation}
-            </p>
+        {#each groups as group (group.id)}
+          <p class="px-3 pb-2 pt-3 text-[11px] font-semibold tracking-wider text-fg-muted">
+            {group.title}
+          </p>
 
-            {#each navigationCommands as command}
-              {@const index = filteredCommands.indexOf(command)}
-              <button
-                type="button"
-                class:bg-hover={activeIndex === index}
-                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors hover:bg-hover"
-                on:mouseenter={() => (activeIndex = index)}
-                on:click={() => runCommand(command)}
-              >
-                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-hover text-fg-muted">
-                  {#if command.icon === 'home'}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
-                    </svg>
-                  {:else if command.icon === 'archive'}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="3" width="18" height="5" rx="1" />
-                      <path d="M5 8v12h14V8m-9 4h4" />
-                    </svg>
-                  {:else if command.icon === 'file-text'}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <path d="M14 2v6h6M8 13h8m-8 4h8" />
-                    </svg>
-                  {:else}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="8" r="4" />
-                      <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                    </svg>
-                  {/if}
-                </span>
+          {#each group.items as command (command.id)}
+            {@const index = items.indexOf(command)}
+            <button
+              type="button"
+              id={`cp-item-${index}`}
+              class:bg-hover={activeIndex === index}
+              class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors hover:bg-hover"
+              on:mouseenter={() => (activeIndex = index)}
+              on:click={() => runCommand(command)}
+            >
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-hover text-fg-muted">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={icons[command.icon]} />
+                </svg>
+              </span>
 
-                <span class="flex-1">{command.label}</span>
-
-                {#if activeIndex === index}
-                  <svg class="h-4 w-4 text-fg-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
+              <span class="min-w-0 flex-1">
+                <span class="block">{command.label}</span>
+                {#if command.excerpt}
+                  <!-- Pagefind escapes excerpts and only adds <mark>. -->
+                  <span class="block truncate text-xs text-fg-muted">{@html command.excerpt}</span>
                 {/if}
-              </button>
-            {/each}
+              </span>
+            </button>
+          {/each}
+        {/each}
+
+        <div class="text-center text-sm text-fg-muted" aria-live="polite">
+          {#if failedText}
+            <p class="p-3">{labels.copyFailed} <bdi class="select-all">{failedText}</bdi></p>
+          {:else if copiedId}
+            <p class="sr-only">{labels.copied}</p>
+          {:else if status === 'loading'}
+            <p class="p-3">{labels.searching}</p>
+          {:else if status === 'error'}
+            <p class="p-3">{labels.searchError}</p>
+          {:else if !items.length}
+            <p class="px-3 py-10">{labels.noResults}</p>
           {/if}
-
-          {#if actionCommands.length > 0}
-            <p class="px-3 pb-2 pt-4 text-[11px] font-semibold tracking-wider text-fg-muted">
-              {labels.actions}
-            </p>
-
-            {#each actionCommands as command}
-              {@const index = filteredCommands.indexOf(command)}
-              <button
-                type="button"
-                class:bg-hover={activeIndex === index}
-                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors hover:bg-hover"
-                on:mouseenter={() => (activeIndex = index)}
-                on:click={() => runCommand(command)}
-              >
-                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-hover text-fg-muted">
-                  {#if command.icon === 'moon'}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
-                    </svg>
-                  {:else}
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m5 12 7-7 7 7M12 19V5" />
-                    </svg>
-                  {/if}
-                </span>
-
-                <span class="flex-1">{command.label}</span>
-
-                {#if activeIndex === index}
-                  <svg class="h-4 w-4 text-fg-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                {/if}
-              </button>
-            {/each}
-          {/if}
-        {/if}
+        </div>
       </div>
 
       <footer class="flex items-center gap-4 border-t border-border px-4 py-3 text-[11px] text-fg-muted">

@@ -471,9 +471,29 @@ const navItems = [
       archiveHref={localePath(lang, 'archives/')}
       postsHref={localePath(lang, 'posts/')}
       aboutHref={localePath(lang, 'about/')}
+      categoriesHref={localePath(lang, 'categories/')}
+      rssHref={localePath(lang, 'rss.xml')}
+      searchHref={localePath(lang, 'search/')}
+      switchHref={switchHref}
+      email="pixelatedboy97@gmail.com"
+      githubHref="https://github.com/pixelatedboy"
       labels={{
+        colors: lang === 'fa' ? 'تغییر رنگ تم' : 'Change theme colors',
+        categories: lang === 'fa' ? 'دسته‌بندی‌ها' : 'Categories',
+        rss: lang === 'fa' ? 'خوراک RSS' : 'RSS feed',
+        language: lang === 'fa' ? 'Switch to English' : 'تغییر به فارسی',
+        copyEmail: lang === 'fa' ? 'کپی ایمیل' : 'Copy email',
+        sendEmail: lang === 'fa' ? 'ارسال ایمیل' : 'Send an email',
+        copyLink: lang === 'fa' ? 'کپی لینک این صفحه' : 'Copy page link',
+        github: lang === 'fa' ? 'گیت‌هاب' : 'GitHub',
+        copied: lang === 'fa' ? 'کپی شد ✓' : 'Copied ✓',
+        copyFailed: lang === 'fa' ? 'کپی نشد. دستی کپی کنید:' : 'Could not copy. Copy it manually:',
+        results: lang === 'fa' ? 'پست‌ها' : 'Posts',
+        allResults: lang === 'fa' ? 'دیدن همهٔ نتایج' : 'See all results',
+        searching: lang === 'fa' ? 'در حال جست‌وجو...' : 'Searching...',
+        searchError: lang === 'fa' ? 'جست‌وجوی پست‌ها در دسترس نیست' : 'Post search is unavailable',
         title: lang === 'fa' ? 'پالت فرمان' : 'Command Palette',
-        placeholder: lang === 'fa' ? 'جست‌وجوی فرمان‌ها...' : 'Search commands...',
+        placeholder: lang === 'fa' ? 'فرمان یا متن پست را بنویسید...' : 'Search commands or posts...',
         navigation: lang === 'fa' ? 'ناوبری' : 'Navigation',
         actions: lang === 'fa' ? 'عملیات' : 'Actions',
         home: t.nav.home,
@@ -482,7 +502,7 @@ const navItems = [
         about: t.nav.about,
         theme: t.dock.themeToggle,
         top: t.dock.backToTop,
-        noResults: lang === 'fa' ? 'فرمانی پیدا نشد' : 'No commands found',
+        noResults: lang === 'fa' ? 'چیزی پیدا نشد' : 'Nothing found',
         hint: lang === 'fa' ? 'حرکت' : 'Navigate',
         select: lang === 'fa' ? 'انتخاب' : 'Select',
         close: lang === 'fa' ? 'بستن' : 'Close',

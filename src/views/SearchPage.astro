@@ -15,7 +15,7 @@ const t = useTranslations(lang);
 const clientStrings = JSON.stringify(t.search);
 ---
 
-<BaseLayout lang={lang} title={`${t.search.pageTitle} - ${t.site.name}`}>
+<BaseLayout lang={lang} title={`${t.search.pageTitle} - ${t.site.name}`} noindex>
   <PagefindConfig />
 
   <main class="search-page" id="search-root" data-strings={clientStrings}>

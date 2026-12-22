@@ -42,15 +42,38 @@ export default defineConfig({
         numberStyle: 'normal',
       }),
     ],
-  }), pagefind(), sitemap({
-    filter: (page) =>
-      !page.endsWith('/rss.xml') && !page.endsWith('/robots.txt') && !page.endsWith('/404/'),
-    // Adds hreflang alternates between the two language versions of each page.
+  }), pagefind(), 
+  sitemap({
+    filter: (page) => {
+      const pathname =
+        new URL(page).pathname.replace(/\/+$/, '') || '/';
+
+      const excludedPaths = new Set([
+        '/search',
+        '/en/search',
+        '/archives',
+        '/en/archives',
+        '/page/colophon',
+        '/en/page/colophon',
+      ]);
+
+      return (
+        !page.endsWith('/rss.xml') &&
+        !page.endsWith('/robots.txt') &&
+        !page.endsWith('/404/') &&
+        !excludedPaths.has(pathname)
+      );
+    },
+
     i18n: {
       defaultLocale: 'fa',
-      locales: { fa: 'fa-IR', en: 'en-US' },
+      locales: {
+        fa: 'fa-IR',
+        en: 'en-US',
+      },
     },
-  }), mdx(), svelte()],
+  }),
+  mdx(), svelte()],
   vite: {
     plugins: [tailwindcss()],
   },

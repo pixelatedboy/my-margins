@@ -29,7 +29,7 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
 const totalPosts = allPosts.length;
 ---
 
-<BaseLayout lang={lang} title={t.categories.pageTitle}>
+<BaseLayout lang={lang} title={t.categories.pageTitle} noindex>
   <section>
     <div class="mb-8">
       <h1 class="font-bold tracking-tight" style="font-size: var(--text-step-3)">{t.categories.title}</h1>

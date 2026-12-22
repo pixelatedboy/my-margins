@@ -16,7 +16,7 @@ const posts = (await getPosts(lang)).filter(post => (post.data.tags || []).inclu
 ---
 
 <!-- Tags are translated per language, so a category has no counterpart: the switcher goes to the other language's category list. -->
-<BaseLayout lang={lang} title={format(t.categories.tagPageTitle, { tag })} alternate={null} switchTo="categories/">
+<BaseLayout lang={lang} title={format(t.categories.tagPageTitle, { tag })} alternate={null} switchTo="categories/" noindex>
   <section>
     <a
       href={localePath(lang, 'categories/')}

@@ -14,7 +14,7 @@ const t = useTranslations(lang);
 const posts = await getPosts(lang);
 ---
 
-<BaseLayout lang={lang} title={t.posts.pageTitle}>
+<BaseLayout lang={lang} title={t.posts.pageTitle} noindex>
   <section>
     <h1 class="mb-6 font-bold tracking-tight" style="font-size: var(--text-step-3)">{t.posts.title}</h1>
     <div class="space-y-4">

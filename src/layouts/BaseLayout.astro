@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import '../styles/global.css';
 import Search from '../components/Search.astro';
 import ThemePlayground from '../components/theme/ThemePlayground.svelte';
+import CommandPalette from '../components/CommandPalette.svelte';
 import { langMeta, locales, otherLang, type Lang } from '../i18n/config';
 import { localePath, splitPath, useTranslations } from '../i18n/utils';
 import { DEFAULT_OG_IMAGE } from '../i18n/seo';
@@ -440,7 +441,53 @@ const navItems = [
           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
         </svg>
       </button>
+
+      <button
+        type="button"
+        id="command-palette-trigger"
+        class="dock-control relative z-10 grid h-10 w-10 place-items-center rounded-base"
+        aria-label={lang === 'fa' ? 'پالت فرمان' : 'Command Palette'}
+        title={lang === 'fa' ? 'پالت فرمان' : 'Command Palette'}
+      >
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" />
+        </svg>
+      </button>
     </div>
+
+    <CommandPalette
+      client:load
+      dir={dir}
+      homeHref={localePath(lang)}
+      archiveHref={localePath(lang, 'archives/')}
+      postsHref={localePath(lang, 'posts/')}
+      aboutHref={localePath(lang, 'about/')}
+      labels={{
+        title: lang === 'fa' ? 'پالت فرمان' : 'Command Palette',
+        placeholder: lang === 'fa' ? 'جست‌وجوی فرمان‌ها...' : 'Search commands...',
+        navigation: lang === 'fa' ? 'ناوبری' : 'Navigation',
+        actions: lang === 'fa' ? 'عملیات' : 'Actions',
+        home: t.nav.home,
+        archive: t.nav.archive,
+        posts: t.nav.posts,
+        about: t.nav.about,
+        theme: t.dock.themeToggle,
+        top: t.dock.backToTop,
+        noResults: lang === 'fa' ? 'فرمانی پیدا نشد' : 'No commands found',
+        hint: lang === 'fa' ? 'حرکت' : 'Navigate',
+        select: lang === 'fa' ? 'انتخاب' : 'Select',
+        close: lang === 'fa' ? 'بستن' : 'Close',
+      }}
+    />
 
     <!-- Floating Back to Top -->
     <button
@@ -695,6 +742,15 @@ const navItems = [
         const target = event.target;
 
         if (!(target instanceof Element)) {
+          return;
+        }
+
+        // Command Palette
+        if (target.closest('#command-palette-trigger')) {
+          document.dispatchEvent(
+            new CustomEvent('command-palette:open')
+          );
+
           return;
         }
 

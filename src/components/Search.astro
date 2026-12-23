@@ -35,7 +35,7 @@ const searchUrl = localePath(lang, 'search/');
   </button>
 
   <div id="search-panel" class="search__panel" aria-hidden="true">
-    <form id="search-form" class="search__form" data-search-url={searchUrl}>
+    <form id="search-form" class="search__form" action={searchUrl} method="get">
       <svg
         class="search__icon"
         viewBox="0 0 24 24"
@@ -94,28 +94,6 @@ const searchUrl = localePath(lang, 'search/');
           }
     }
   });
-
-  document.addEventListener('submit', (event) => {
-    const form = event.target;
-
-    if (!(form instanceof HTMLFormElement)) return;
-    if (form.id !== 'search-form') return;
-
-    event.preventDefault();
-
-    const input = document.querySelector<HTMLInputElement>('#search-input');
-
-      if (!input) return;
-
-      const query = input.value.trim();
-
-      if (!query) return;
-
-      // The form carries the localized search URL (e.g. /en/search/).
-      const searchUrl = form.dataset.searchUrl ?? `${import.meta.env.BASE_URL}search/`;
-
-      window.location.href = `${searchUrl}?q=${encodeURIComponent(query)}`;
-      });
 
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;

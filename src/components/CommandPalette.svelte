@@ -269,13 +269,16 @@
     }, 180);
   }
 
+  // Capture the term now: the palette clears `query` before running a command.
+  $: searchUrl = `${searchHref}?q=${encodeURIComponent(query.trim())}`;
+
   $: allResults = posts.length
     ? [{
         id: 'all-results',
         label: labels.allResults,
         category: 'results' as const,
         icon: 'search',
-        run: () => navigate(`${searchHref}?q=${encodeURIComponent(query.trim())}`),
+        run: ((url) => () => navigate(url))(searchUrl),
       }]
     : [];
 

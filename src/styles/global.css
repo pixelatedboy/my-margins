@@ -549,3 +549,26 @@ article .prose h2,
 article .prose h3 {
   scroll-margin-top: 6rem;
 }
+
+/* Language menu open / close animation */
+#lang-menu {
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    display 160ms allow-discrete;
+}
+#lang-menu[hidden] {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@starting-style {
+  #lang-menu:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lang-menu {
+    transition: none;
+  }
+}

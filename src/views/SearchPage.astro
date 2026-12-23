@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PagefindConfig from 'astro-pagefind/components/PagefindConfig.astro';
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 
@@ -16,7 +15,6 @@ const clientStrings = JSON.stringify(t.search);
 ---
 
 <BaseLayout lang={lang} title={`${t.search.pageTitle} - ${t.site.name}`} noindex>
-  <PagefindConfig />
 
   <main class="search-page" id="search-root" data-strings={clientStrings}>
     <header class="search-header">
@@ -43,160 +41,170 @@ const clientStrings = JSON.stringify(t.search);
     return `${baseUrl}${path.replace(/^\/+/, '')}`;
   };
 
-  // Localized UI strings, rendered into the page by SearchPage.astro.
-  const strings = JSON.parse(
-    document.querySelector<HTMLElement>('#search-root')?.dataset.strings ?? '{}'
-  ) as Record<string, string>;
+  // ClientRouter runs module scripts only once, so set up on every page load.
+  const initSearch = () => {
+    const root = document.querySelector<HTMLElement>('#search-root');
+    if (!root) return;
 
-  const fill = (template: string, values: Record<string, string | number>) =>
-    template.replace(/\{(\w+)\}/g, (match, key) =>
-      key in values ? String(values[key]) : match
-    );
+    // Localized UI strings, rendered into the page by SearchPage.astro.
+    const strings = JSON.parse(
+      document.querySelector<HTMLElement>('#search-root')?.dataset.strings ?? '{}'
+    ) as Record<string, string>;
 
-  const query =
-    new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
+    const fill = (template: string, values: Record<string, string | number>) =>
+      template.replace(/\{(\w+)\}/g, (match, key) =>
+        key in values ? String(values[key]) : match
+      );
 
-  const title = document.querySelector('#search-title');
-  const count = document.querySelector('#search-count');
-  const results = document.querySelector('#search-results');
+    const query =
+      new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
 
-  const escapeHtml = (value: string) =>
-    value
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
+    const title = document.querySelector('#search-title');
+    const count = document.querySelector('#search-count');
+    const results = document.querySelector('#search-results');
 
-  const showEmpty = (message: string) => {
-    if (!results) return;
+    const escapeHtml = (value: string) =>
+      value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
 
-    results.innerHTML = `
-      <div class="search-empty">
-        <div class="search-empty__mark">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-4-4" />
-            <path d="m8.5 8.5 5 5" />
-            <path d="m13.5 8.5-5 5" />
-          </svg>
+    const showEmpty = (message: string) => {
+      if (!results) return;
+
+      results.innerHTML = `
+        <div class="search-empty">
+          <div class="search-empty__mark">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+              <path d="m8.5 8.5 5 5" />
+              <path d="m13.5 8.5-5 5" />
+            </svg>
+          </div>
+
+          <h2>${strings.noResultsTitle}</h2>
+          <p>${message}</p>
         </div>
-
-        <h2>${strings.noResultsTitle}</h2>
-        <p>${message}</p>
-      </div>
-    `;
-  };
-
-  if (!query) {
-    if (title) {
-      title.textContent = strings.noQueryTitle;
-    }
-
-    if (count) {
-      count.textContent = '';
-    }
-
-    showEmpty(strings.noQueryHint);
-  } else {
-    if (title) {
-      title.textContent = fill(strings.resultsFor, { query });
-    }
-
-    const search = async () => {
-      try {
-        const pagefind = await import(
-          /* @vite-ignore */
-          `${baseUrl}pagefind/pagefind.js`
-        );
-
-        const searchResult = await pagefind.search(query);
-
-        if (count) {
-          const total = searchResult.results.length;
-
-          count.textContent =
-            total === 0
-              ? strings.noResultsCount
-              : fill(total === 1 ? strings.countOne : strings.countOther, { n: total });
-        }
-
-        if (!results) return;
-
-        if (searchResult.results.length === 0) {
-          showEmpty(
-            fill(strings.noResultsFor, { query: escapeHtml(query) })
-          );
-
-          return;
-        }
-
-        const items = await Promise.all(
-          searchResult.results.map(async (result) => {
-            const data = await result.data();
-
-            return `
-              <a
-                class="search-card"
-                href="${withBase(data.url)}"
-              >
-                <div class="search-card__content">
-                  <span class="search-card__type">
-                    ${escapeHtml(strings.cardType)}
-                  </span>
-
-                  <h2>
-                    ${escapeHtml(data.meta?.title ?? strings.untitled)}
-                  </h2>
-
-                  <span class="search-card__action">
-                    ${escapeHtml(strings.cardAction)}
-                  </span>
-                </div>
-
-                <span
-                  class="search-card__arrow"
-                  aria-hidden="true"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m13 6 6 6-6 6" />
-                  </svg>
-                </span>
-              </a>
-            `;
-          })
-        );
-
-        results.innerHTML = items.join('');
-      } catch (error) {
-        console.error(error);
-
-        if (count) {
-          count.textContent = '';
-        }
-
-        showEmpty(strings.error);
-      }
+      `;
     };
 
-    search();
-  }
+    if (!query) {
+      if (title) {
+        title.textContent = strings.noQueryTitle;
+      }
+
+      if (count) {
+        count.textContent = '';
+      }
+
+      showEmpty(strings.noQueryHint);
+    } else {
+      if (title) {
+        title.textContent = fill(strings.resultsFor, { query });
+      }
+
+      const search = async () => {
+        try {
+          const pagefind = await import(
+            /* @vite-ignore */
+            `${baseUrl}pagefind/pagefind.js`
+          );
+
+          const searchResult = await pagefind.search(query);
+
+          if (count) {
+            const total = searchResult.results.length;
+
+            count.textContent =
+              total === 0
+                ? strings.noResultsCount
+                : fill(total === 1 ? strings.countOne : strings.countOther, { n: total });
+          }
+
+          if (!results) return;
+
+          if (searchResult.results.length === 0) {
+            showEmpty(
+              fill(strings.noResultsFor, { query: escapeHtml(query) })
+            );
+
+            return;
+          }
+
+          const items = await Promise.all(
+            searchResult.results.map(async (result) => {
+              const data = await result.data();
+
+              return `
+                <a
+                  class="search-card"
+                  href="${withBase(data.url)}"
+                >
+                  <div class="search-card__content">
+                    <span class="search-card__type">
+                      ${escapeHtml(strings.cardType)}
+                    </span>
+
+                    <h2>
+                      ${escapeHtml(data.meta?.title ?? strings.untitled)}
+                    </h2>
+
+                    <span class="search-card__action">
+                      ${escapeHtml(strings.cardAction)}
+                    </span>
+                  </div>
+
+                  <span
+                    class="search-card__arrow"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 12h14" />
+                      <path d="m13 6 6 6-6 6" />
+                    </svg>
+                  </span>
+                </a>
+              `;
+            })
+          );
+
+          results.innerHTML = items.join('');
+        } catch (error) {
+          console.error(error);
+
+          if (count) {
+            count.textContent = '';
+          }
+
+          showEmpty(strings.error);
+        }
+      };
+
+      search();
+    }
+
+    root.dataset.ready = '';
+  };
+
+  document.addEventListener('astro:page-load', initSearch);
 </script>
 
 <style>
@@ -234,6 +242,15 @@ const clientStrings = JSON.stringify(t.search);
 
     color: var(--fg-muted);
     font-size: var(--text-step--1);
+  }
+
+  /* Reserve space and hide the placeholder title until the query is read. */
+  .search-header p {
+    min-height: 1.8em;
+  }
+
+  .search-page:not([data-ready]) h1 {
+    visibility: hidden;
   }
 
   /* Results */

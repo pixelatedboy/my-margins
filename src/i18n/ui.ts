@@ -47,7 +47,7 @@ const fa = {
     resultsFor: 'نتایج برای «{query}»',
     noResultsTitle: 'نتیجه‌ای پیدا نشد',
     noResultsCount: 'هیچ نتیجه‌ای پیدا نشد',
-    noResultsFor: 'هیچ نوشته‌ای با عنوان «{query}» پیدا نشد.',
+    noResultsFor: 'هیچ نوشته‌ای برای «{query}» پیدا نشد.',
     countOne: '{n} نتیجه پیدا شد',
     countOther: '{n} نتیجه پیدا شد',
     error: 'هنگام جستجو مشکلی پیش آمد. دوباره تلاش کنید.',

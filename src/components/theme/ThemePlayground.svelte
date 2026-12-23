@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { slide } from 'svelte/transition';
+  import { fly, slide } from 'svelte/transition';
   import type { Dictionary } from '../../i18n/ui';
   import { format, pluralize } from '../../i18n/format';
 
@@ -30,6 +30,7 @@
   const presetName = (id: string) => t.presetNames[id] ?? id;
 
   let isOpen = false;
+  let reducedMotion = false;
   let isPresetsOpen = false;
   let hue = 260;
   let chroma = 0.01;
@@ -97,6 +98,7 @@
   }
 
   onMount(() => {
+    reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
@@ -143,6 +145,7 @@
 
   {#if isOpen}
     <section
+      transition:fly={{ y: 8, duration: reducedMotion ? 0 : 180 }}
       id="theme-playground-panel"
       {dir}
       class:ltr={dir === 'ltr'}
@@ -236,7 +239,6 @@
     background: color-mix(in srgb, var(--canvas) 94%, transparent);
     -webkit-backdrop-filter: blur(var(--glass));
     backdrop-filter: blur(var(--glass));
-    animation: panel-in 160ms ease-out;
   }
 
   .preset-disclosure:hover {
@@ -336,12 +338,5 @@
   .reset-button:hover {
     background: var(--hover);
     color: var(--fg);
-  }
-  @keyframes panel-in {
-    from { opacity: 0; transform: translate(-50%, 6px) scale(0.98); }
-    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .theme-panel { animation: none; }
   }
 </style>

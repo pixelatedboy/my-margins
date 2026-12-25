@@ -1,0 +1,65 @@
+---
+import type { Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
+---
+
+<button
+  type="button"
+  id="back-to-top"
+  class="cursor-pointer fixed bottom-5 right-5 z-50 grid h-11 w-11 place-items-center rounded-base border border-border bg-canvas text-fg shadow-lg opacity-0 invisible translate-y-3 pointer-events-none transition-all duration-200"
+  aria-label={t.dock.backToTop}
+  title={t.dock.backToTop}
+  aria-hidden="true"
+  tabindex="-1"
+>
+  <svg
+    class="h-5 w-5"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m5 12 7-7 7 7M12 19V5" />
+  </svg>
+</button>
+
+<script>
+  function updateBackToTop() {
+    const button = document.getElementById('back-to-top');
+
+    if (!button) return;
+
+    const visible = window.scrollY > 400;
+
+    button.classList.toggle('opacity-0', !visible);
+    button.classList.toggle('invisible', !visible);
+    button.classList.toggle('translate-y-3', !visible);
+    button.classList.toggle('pointer-events-none', !visible);
+
+    button.classList.toggle('opacity-100', visible);
+    button.classList.toggle('visible', visible);
+    button.classList.toggle('translate-y-0', visible);
+    button.classList.toggle('pointer-events-auto', visible);
+
+    button.setAttribute('aria-hidden', String(!visible));
+    button.setAttribute('tabindex', visible ? '0' : '-1');
+  }
+
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  document.addEventListener('astro:page-load', updateBackToTop);
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('#back-to-top')) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+  updateBackToTop();
+</script>

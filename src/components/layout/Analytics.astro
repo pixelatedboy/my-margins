@@ -1,0 +1,11 @@
+<script is:inline async data-goatcounter="https://pixelatedboy.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+<script is:inline>
+  let firstView = true;
+  document.addEventListener('astro:page-load', () => {
+    if (firstView) {
+      firstView = false;
+      return;
+    }
+    window.goatcounter?.count?.({ path: location.pathname });
+  });
+</script>

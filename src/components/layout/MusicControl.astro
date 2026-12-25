@@ -1,0 +1,59 @@
+---
+import type { Lang } from '../../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const text = lang === 'fa'
+  ? { player: 'پخش‌کننده‌ی موزیک', toggle: 'پخش / توقف', seek: 'موقعیت پخش', close: 'بستن پلیر' }
+  : { player: 'Music player', toggle: 'Play / pause', seek: 'Seek', close: 'Close player' };
+---
+
+<div id="music-control" class="fixed bottom-20 left-5 z-50 sm:bottom-5" hidden transition:persist={`music-${lang}`}>
+  <div
+    id="music-panel"
+    class="absolute bottom-full left-0 mb-2 w-64 rounded-base border border-border bg-canvas p-3 text-fg shadow-lg"
+    hidden
+  >
+    <img class="mb-2 aspect-square w-full rounded-base object-cover" data-music-cover alt="" hidden />
+    <strong class="block truncate" data-music-title dir="auto"></strong>
+    <span class="block truncate text-fg-muted" data-music-artist dir="auto" style="font-size: var(--text-step--1)"></span>
+    <input type="range" min="0" max="100" step="0.1" value="0" dir="ltr" class="mt-2 w-full" data-music-seek aria-label={text.seek} />
+    <span class="block text-center text-fg-muted" data-music-time dir="ltr" style="font-size: var(--text-step--1)"></span>
+    <div class="mt-2 flex justify-between">
+      <button type="button" class="dock-control cursor-pointer rounded-base px-3 py-1" data-music-action="toggle">{text.toggle}</button>
+      <button type="button" class="dock-control cursor-pointer rounded-base px-3 py-1" data-music-action="close" aria-label={text.close} title={text.close}>✕</button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    id="music-toggle"
+    class="grid h-11 w-11 cursor-pointer place-items-center rounded-base border border-border bg-canvas text-accent shadow-lg"
+    data-music-action="panel"
+    aria-expanded="false"
+    aria-controls="music-panel"
+    aria-label={text.player}
+    title={text.player}
+  >
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+</div>
+
+<style>
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .bars i { width: 3px; height: 100%; background: currentColor; transform-origin: bottom; transform: scaleY(0.35); }
+  #music-control[data-playing] .bars i { animation: bounce 0.9s ease-in-out infinite alternate; }
+  #music-control[data-playing] .bars i:nth-child(2) { animation-delay: -0.6s; }
+  #music-control[data-playing] .bars i:nth-child(3) { animation-delay: -0.3s; }
+  @keyframes bounce { to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    #music-control[data-playing] .bars i { animation: none; transform: scaleY(0.8); }
+  }
+</style>
+
+<script>
+  import '../../scripts/music-player';
+</script>

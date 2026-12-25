@@ -1,0 +1,57 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  artist?: string;
+  cover?: string | ImageMetadata;
+}
+
+const { src, title, artist = '', cover } = Astro.props;
+const withBase = (path: string) =>
+  path.startsWith('/') && !path.startsWith('//')
+    ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path}`
+    : path;
+const url = withBase(src);
+const coverUrl = typeof cover === 'string' ? withBase(cover) : cover?.src;
+const label = Astro.currentLocale === 'en' ? `Play or pause ${title}` : `پخش یا توقف ${title}`;
+---
+
+<div
+  class="music-card my-6 flex items-center gap-3 rounded-base border border-border bg-canvas p-3"
+  data-music-card
+  data-src={url}
+  data-title={title}
+  data-artist={artist}
+  data-cover={coverUrl}
+  data-pagefind-ignore
+>
+  {coverUrl && (
+    <img class="music-cover h-16 w-16 shrink-0 rounded-base object-cover" src={coverUrl} alt="" loading="lazy" />
+  )}
+  <button
+    type="button"
+    class="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-base bg-accent-muted text-accent"
+    data-music-action="card"
+    aria-pressed="false"
+    aria-label={label}
+    title={label}
+  >
+    <svg class="icon-play h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+    <svg class="icon-pause h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>
+  </button>
+  <span class="flex min-w-0 flex-col">
+    <strong class="truncate">{title}</strong>
+    {artist && <span class="truncate text-fg-muted" style="font-size: var(--text-step--1)">{artist}</span>}
+  </span>
+</div>
+
+<style>
+  .music-card .music-cover { margin: 0; width: 4rem; height: 4rem; }
+  .music-card .icon-pause,
+  .music-card[data-playing] .icon-play { display: none; }
+  .music-card[data-playing] .icon-pause { display: block; }
+</style>
+
+<script>
+  import '../scripts/music-player';
+</script>

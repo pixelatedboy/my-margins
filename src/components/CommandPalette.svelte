@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { navigate as astroNavigate } from 'astro:transitions/client';
   import { fade, fly } from 'svelte/transition';
 
   export let dir: 'rtl' | 'ltr' = 'rtl';
@@ -321,7 +322,10 @@
   }
 
   function navigate(href: string) {
-    window.location.assign(href);
+    // صفحه‌های داخلی بدون رفرش کامل باز می‌شوند تا موزیک قطع نشود.
+    const internal = href.startsWith('/') && href !== rssHref && href !== switchHref;
+    if (internal) astroNavigate(href);
+    else window.location.assign(href);
   }
 
   async function openPalette() {

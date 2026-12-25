@@ -1,0 +1,93 @@
+---
+import { langMeta, locales, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  switchHref: string;
+}
+
+const { lang, switchHref } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="relative">
+  <button
+    type="button"
+    id="lang-menu-btn"
+    aria-expanded="false"
+    aria-controls="lang-menu"
+    class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-base px-2.5 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+    style="font-size: var(--text-step--1)"
+    title={t.langSwitch.title}
+    aria-label={t.langSwitch.title}
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12h20" />
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+    </svg>
+    <span lang={lang}>{langMeta[lang].label}</span>
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  <div
+    id="lang-menu"
+    hidden
+    class="absolute end-0 top-full z-40 mt-2 min-w-40 rounded-base border border-border bg-canvas p-1 shadow-lg"
+  >
+    {locales.map((code) => {
+      const isCurrent = code === lang;
+      const itemClass =
+        'flex w-full items-center justify-between gap-6 rounded-base px-3 py-2 text-fg transition-colors hover:bg-hover';
+      return isCurrent ? (
+        <span lang={code} class={itemClass} aria-current="true">
+          <span class="font-semibold">{langMeta[code].label}</span>
+          <svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </span>
+      ) : (
+        <a href={switchHref} hreflang={code} lang={code} data-astro-reload class={itemClass}>
+          <span>{langMeta[code].label}</span>
+        </a>
+      );
+    })}
+  </div>
+</div>
+
+<script>
+  function closeLangMenu() {
+    const menu = document.getElementById('lang-menu');
+    const btn = document.getElementById('lang-menu-btn');
+    if (!menu || !btn) return;
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const menu = document.getElementById('lang-menu');
+    const btn = target.closest('#lang-menu-btn');
+
+    if (btn && menu) {
+      const willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', String(willOpen));
+      return;
+    }
+
+    if (!target.closest('#lang-menu')) closeLangMenu();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const menu = document.getElementById('lang-menu');
+    if (menu && !menu.hidden) {
+      closeLangMenu();
+      document.getElementById('lang-menu-btn')?.focus();
+    }
+  });
+</script>

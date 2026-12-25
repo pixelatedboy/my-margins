@@ -1,0 +1,29 @@
+---
+import type { Lang } from '../../i18n/config';
+import { localePath, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer class="mt-16 py-8 text-fg-muted" style="font-size: var(--text-step--1)">
+  <nav class="mb-6" aria-label={t.nav.footer}>
+    <div class="flex flex-wrap items-center justify-center gap-1">
+      <a href={localePath(lang, 'archives/')} class="footer-nav-link">{t.nav.archive}</a>
+      <span class="text-border">|</span>
+      <a href={localePath(lang, 'posts/')} class="footer-nav-link">{t.nav.posts}</a>
+      <span class="text-border">|</span>
+      <a href={localePath(lang, 'about/')} class="footer-nav-link">{t.nav.about}</a>
+      <span class="text-border">|</span>
+      <a href={localePath(lang)} class="footer-nav-link">{t.nav.home}</a>
+    </div>
+  </nav>
+  <div class="mb-6 border-t border-border"></div>
+  <div class="flex justify-center">
+    <h3>{t.footer.credit}</h3>
+  </div>
+</footer>

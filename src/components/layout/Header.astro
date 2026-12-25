@@ -1,0 +1,124 @@
+---
+import type { Lang } from '../../i18n/config';
+import { localePath, useTranslations } from '../../i18n/utils';
+import { getNavItems } from './nav-items';
+import NavIcon from './NavIcon.astro';
+import LanguageMenu from './LanguageMenu.astro';
+import MobileNav from './MobileNav.astro';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+  switchHref: string;
+}
+
+const { lang, currentPath, switchHref } = Astro.props;
+const t = useTranslations(lang);
+const navItems = getNavItems(t);
+---
+
+<!-- ===== Sticky Header / Navbar ===== -->
+<header class="sticky top-5 z-30 mt-5 mb-6">
+  <div class="nav-shell flex min-h-16 items-center justify-between gap-3 border rounded-base px-4">
+    <!-- Logo / Site Name -->
+    <a href={localePath(lang)} class="flex min-w-0 items-center gap-2 font-semibold text-fg">
+       <!-- <span class="grid h-8 w-8 shrink-0 place-items-center rounded-base bg-accent text-white text-sm font-bold">ب</span> -->
+      <span class="truncate">{t.site.name}</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label={t.nav.main}>
+      {navItems.map(item => (
+        <a
+          class:list={['nav-item inline-flex items-center gap-1.5 rounded-base px-3 py-2 transition-colors duration-200',
+            currentPath === item.href
+              ? 'bg-accent-muted text-accent'
+              : 'text-fg-muted hover:bg-hover hover:text-fg'
+          ]}
+          href={localePath(lang, item.href)}
+        >
+          <NavIcon icon={item.icon} />
+          <span style="font-size: var(--text-step--1)">{item.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex shrink-0 items-center gap-1">
+      <!-- Language menu -->
+      <LanguageMenu lang={lang} switchHref={switchHref} />
+
+      <!-- Mobile menu button -->
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        class="grid h-9 w-9 place-items-center rounded-base transition-colors hover:bg-hover md:hidden"
+        aria-label={t.nav.menu}
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5h16M4 12h16M4 19h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Panel -->
+  <MobileNav lang={lang} currentPath={currentPath} />
+</header>
+
+<script>
+  import { updateBlurZones } from '../../scripts/blur-zones';
+
+  function toggleMobileMenu(button: HTMLElement) {
+    const panel =
+      document.getElementById('mobile-panel');
+
+    if (!panel) return;
+
+    const expanded =
+      button.getAttribute('aria-expanded') === 'true';
+
+    button.setAttribute(
+      'aria-expanded',
+      String(!expanded)
+    );
+
+    panel.classList.toggle('hidden');
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const mobileButton = target.closest<HTMLElement>('#mobile-menu-btn');
+    if (mobileButton) {
+      toggleMobileMenu(mobileButton);
+      updateBlurZones();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+      return;
+    }
+
+    const mobilePanel =
+      document.getElementById('mobile-panel');
+
+    const mobileButton =
+      document.getElementById('mobile-menu-btn');
+
+    if (
+      mobilePanel &&
+      mobileButton &&
+      !mobilePanel.classList.contains('hidden')
+    ) {
+      mobilePanel.classList.add('hidden');
+      mobileButton.setAttribute(
+        'aria-expanded',
+        'false'
+      );
+    }
+  });
+</script>
